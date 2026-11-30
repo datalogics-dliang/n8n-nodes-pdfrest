@@ -49,6 +49,10 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Verify local n8n startup
+        if: ${{ matrix.node-version == '24.19.0' }}
+        run: node scripts/verify-dev-startup.mjs
+
   live:
     name: Live pdfRest integration
     needs: static

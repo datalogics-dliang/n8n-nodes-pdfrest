@@ -35,6 +35,9 @@ The CI workflow runs static checks on:
 - Every manual workflow dispatch
 
 Static checks run lint, build, and Vitest on Node.js 22.22.0 and 24.19.0.
+The Node.js 24 check also runs `node scripts/verify-dev-startup.mjs`, which
+launches `npm run dev` with an empty SQLite profile and checks n8n readiness,
+local node registration, and shutdown. It runs without a pdfRest credential.
 
 Every GitHub Action is pinned to a full commit SHA, with its release tag kept in
 an inline comment for readability. Dependabot checks action updates monthly;
