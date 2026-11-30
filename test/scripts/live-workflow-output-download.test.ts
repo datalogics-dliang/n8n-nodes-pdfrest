@@ -18,7 +18,11 @@ const liveWorkflowNodes = [
 describe('live workflow output downloads', () => {
 	it('uses PDF and JSON processing branches as output download canaries', () => {
 		const downloadCanaries = liveWorkflowNodes.filter(
-			(node) => node.type === 'CUSTOM.pdfRest' && node.parameters.downloadOutputFiles === true,
+			(node) =>
+				node.type === 'CUSTOM.pdfRest' &&
+				(node.parameters.downloadOutputFiles === true ||
+					(node.parameters.options as Record<string, unknown> | undefined)?.downloadOutputFiles ===
+						true),
 		);
 
 		expect(downloadCanaries).toEqual([
@@ -55,9 +59,11 @@ describe('live workflow output downloads', () => {
 				onError: 'continueErrorOutput',
 				parameters: expect.objectContaining({
 					operation: 'searchPdf',
-					downloadOutputFiles: true,
-					outputFileDataFieldName: 'searchResults',
-					options: expect.objectContaining({ outputType: 'file' }),
+					options: expect.objectContaining({
+						outputType: 'file',
+						downloadOutputFiles: true,
+						outputFileDataFieldName: 'searchResults',
+					}),
 				}),
 			}),
 		]);

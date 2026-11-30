@@ -3154,12 +3154,12 @@
         "inputType": "inputFile",
         "inputFileDataFieldName": "data",
         "searches": "[{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"}]",
-        "downloadOutputFiles": true,
-        "outputFileDataFieldName": "searchResults",
         "options": {
           "includeFileInfo": false,
           "pages": "1",
-          "outputType": "file"
+          "outputType": "file",
+          "downloadOutputFiles": true,
+          "outputFileDataFieldName": "searchResults"
         },
         "requestOptions": {}
       },

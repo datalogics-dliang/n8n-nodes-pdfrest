@@ -1,4 +1,5 @@
 import type { IDataObject, INodeProperties } from 'n8n-workflow';
+import { createOperationOutputDownloadFields } from '../helpers/outputDownload';
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
 import {
 	createSearchJsonField,
@@ -23,6 +24,7 @@ export function createPdfSearchDescription(
 	const output = createSearchOutputNameField(
 		'The name of the generated JSON file without an extension',
 	);
+	const [download, outputField] = createOperationOutputDownloadFields(operation);
 	return [
 		createResourceIdField(operation),
 		createSearchJsonField({
@@ -33,6 +35,11 @@ export function createPdfSearchDescription(
 			show: { operation: [operation] },
 		}),
 		createSearchModifyOptions(operation, [
+			download,
+			{
+				...outputField,
+				displayOptions: { show: { outputType: ['file'], downloadOutputFiles: [true] } },
+			},
 			{ ...output, displayOptions: { show: { outputType: ['file'] } } },
 			{
 				displayName: 'Output Type',

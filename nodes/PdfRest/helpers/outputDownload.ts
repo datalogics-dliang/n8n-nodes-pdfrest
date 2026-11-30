@@ -159,7 +159,10 @@ async function downloadResource(
 export const downloadOutputFiles: PostReceiveAction = async function downloadOutputFiles(
 	items,
 ): Promise<INodeExecutionData[]> {
-	if (this.getNodeParameter('downloadOutputFiles', false) !== true) return items;
+	const downloadFromOptions = this.getNodeParameter('options.downloadOutputFiles', false) === true;
+	if (!downloadFromOptions && this.getNodeParameter('downloadOutputFiles', false) !== true) {
+		return items;
+	}
 
 	const operation = this.getNodeParameter('operation');
 	if (typeof operation !== 'string' || operationsWithoutOutputDownloads.has(operation)) {
@@ -169,7 +172,10 @@ export const downloadOutputFiles: PostReceiveAction = async function downloadOut
 	const itemResourceIds = items.map((item) => getOutputResourceIds(item, operation));
 	if (itemResourceIds.every((resourceIds) => resourceIds.length === 0)) return items;
 
-	const outputFieldName = this.getNodeParameter('outputFileDataFieldName', 'data');
+	const outputFieldName = this.getNodeParameter(
+		downloadFromOptions ? 'options.outputFileDataFieldName' : 'outputFileDataFieldName',
+		'data',
+	);
 	const outputFieldNamePrefix = typeof outputFieldName === 'string' ? outputFieldName.trim() : '';
 	if (outputFieldNamePrefix.length === 0) {
 		throw new NodeOperationError(this.getNode(), 'Output File Data Field Name must not be empty.');

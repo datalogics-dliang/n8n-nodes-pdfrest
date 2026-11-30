@@ -84,9 +84,11 @@ describe('Search and modification live workflows', () => {
 		expect(read?.parameters.fileSelector).toBe('test/fixtures/01-sample-pdf.pdf');
 		const search = multipartWorkflow.nodes.find(({ name }) => name === 'Search PDF');
 		expect(search?.parameters).toMatchObject({
-			downloadOutputFiles: true,
-			outputFileDataFieldName: 'searchResults',
-			options: { outputType: 'file' },
+			options: {
+				outputType: 'file',
+				downloadOutputFiles: true,
+				outputFileDataFieldName: 'searchResults',
+			},
 		});
 	});
 });

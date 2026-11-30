@@ -1,6 +1,6 @@
-import type { IExecuteSingleFunctions } from 'n8n-workflow';
+import { NodeHelpers, type IExecuteSingleFunctions, type INodeProperties } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
-import { pdfRestDescription } from '../../../../nodes/PdfRest/actions';
+import { aiSearchPdfDescription } from '../../../../nodes/PdfRest/actions/aiSearchPdf.operation';
 import {
 	searchPdfDescription,
 	searchPdfOperation,
@@ -53,15 +53,25 @@ describe('Search PDF operation', () => {
 		expect(body.get('file')).toMatchObject({ type: 'application/pdf' });
 	});
 
-	it('offers output download only in file mode', () => {
-		const download = pdfRestDescription.find(
-			(field) =>
-				field.name === 'downloadOutputFiles' &&
-				field.displayOptions?.show?.operation?.includes('searchPdf'),
-		);
-		expect(download?.displayOptions?.show).toEqual({
-			operation: ['searchPdf'],
-			'options.outputType': ['file'],
-		});
-	});
+	it.each([searchPdfDescription, aiSearchPdfDescription].map((definition) => [definition]))(
+		'keeps download options only in file mode after n8n resolves the collection',
+		(definition) => {
+			const collection = definition.find(({ name }) => name === 'options');
+			const props = collection?.options as INodeProperties[];
+			const selections = { downloadOutputFiles: true, outputFileDataFieldName: 'matches' };
+			const resolve = (outputType: string) =>
+				NodeHelpers.getNodeParameters(
+					props,
+					{ outputType, ...selections },
+					false,
+					false,
+					null,
+					undefined,
+					{ parentType: 'collection' },
+				);
+			expect(resolve('file')).toMatchObject(selections);
+			expect(resolve('json')).not.toHaveProperty('downloadOutputFiles');
+			expect(resolve('json')).not.toHaveProperty('outputFileDataFieldName');
+		},
+	);
 });

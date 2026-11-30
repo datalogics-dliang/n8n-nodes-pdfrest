@@ -207,6 +207,9 @@ function addOutputDownloadFields(description: INodeProperties[]): INodePropertie
 		const operation = operations.length === 1 ? operations[0] : undefined;
 		if (typeof operation !== 'string') return [property];
 
+		if (property.options?.some((option) => option.name === 'downloadOutputFiles')) {
+			return [property];
+		}
 		const outputDownloadFields = createOperationOutputDownloadFields(operation);
 		if (outputDownloadFields.length === 0) return [property];
 		const [downloadOutputFiles, outputFileDataFieldName] = outputDownloadFields;

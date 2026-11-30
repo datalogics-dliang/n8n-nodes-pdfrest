@@ -147,11 +147,10 @@ describe('pdfRest description', () => {
 		const optionalFields = pdfRestDescription.filter(
 			(field) => field.name === 'options' && field.type === 'collection',
 		);
-		for (const field of optionalFields) {
-			expect(field.options?.map((option) => option.name)).not.toEqual(
-				expect.arrayContaining(['downloadOutputFiles', 'outputFileDataFieldName']),
-			);
-		}
+		const operationsWithNestedDownloads = optionalFields
+			.filter((field) => field.options?.some((option) => option.name === 'downloadOutputFiles'))
+			.flatMap((field) => field.displayOptions?.show?.operation ?? []);
+		expect(operationsWithNestedDownloads.sort()).toEqual(['aiSearchPdf', 'searchPdf']);
 
 		const downloadFields = pdfRestDescription.filter(
 			(field) => field.name === 'downloadOutputFiles',
@@ -160,8 +159,8 @@ describe('pdfRest description', () => {
 			(field) => field.displayOptions?.show?.operation ?? [],
 		);
 
-		expect(downloadFields).toHaveLength(54);
-		expect(operationsWithDownloads).toHaveLength(54);
+		expect(downloadFields).toHaveLength(52);
+		expect(operationsWithDownloads).toHaveLength(52);
 		expect(operationsWithDownloads).not.toEqual(
 			expect.arrayContaining([
 				'deleteResource',
