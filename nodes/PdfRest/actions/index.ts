@@ -72,6 +72,7 @@ import { validateZugferdDescription, validateZugferdOperation } from './validate
 import { watermarkDescription, watermarkOperation } from './watermark.operation';
 import { zipDescription, zipOperation } from './zip.operation';
 import { searchPdfDescription, searchPdfOperation } from './searchPdf.operation';
+import { aiSearchPdfDescription, aiSearchPdfOperation } from './aiSearchPdf.operation';
 import { createPdfRestRequestLogger } from '../helpers/requestLogger';
 import { createPdfRestRequestSanitizer } from '../helpers/requestSanitizer';
 import { createInputSourceFields } from '../helpers/inputSource';
@@ -127,6 +128,7 @@ const operationOptions = [
 	redactionApplyOperation,
 	redactionPreviewOperation,
 	requestStatusOperation,
+	aiSearchPdfOperation,
 	searchPdfOperation,
 	restrictOperation,
 	setPageBoxesOperation,
@@ -287,6 +289,7 @@ const basePdfRestDescription: INodeProperties[] = [
 	...flattenLayersDescription,
 	...flattenTransparenciesDescription,
 	...requestStatusDescription,
+	...aiSearchPdfDescription,
 	...searchPdfDescription,
 	...restrictDescription,
 	...ocrDescription,
