@@ -14,6 +14,7 @@ interface StructuredField {
 	example: IDataObject | IDataObject[];
 	description: string;
 	show: NonNullable<INodeProperties['displayOptions']>['show'];
+	wrapArrayAs?: string;
 	validate?: (value: IDataObject | IDataObject[], body: IDataObject) => string | undefined;
 }
 
@@ -23,6 +24,7 @@ export function createSearchJsonField({
 	example,
 	description,
 	show,
+	wrapArrayAs,
 	validate,
 }: StructuredField): INodeProperties {
 	const isArray = Array.isArray(example);
@@ -34,6 +36,10 @@ export function createSearchJsonField({
 			if (typeof raw === 'string') value = JSON.parse(raw);
 		} catch {
 			throw new NodeOperationError(this.getNode(), `${displayName} must contain valid JSON.`);
+		}
+
+		if (wrapArrayAs && Array.isArray(value)) {
+			value = { [wrapArrayAs]: value };
 		}
 
 		if (

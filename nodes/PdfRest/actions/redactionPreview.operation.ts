@@ -188,8 +188,9 @@ export const redactionPreviewDescription: INodeProperties[] = [
 		displayName: 'Selections',
 		name: 'selections',
 		example: searchSelectionsExample,
-		description: 'Search results or user-supplied page regions to mark for redaction',
+		description: 'An array of matches from Search PDF or an object with a matches array',
 		show: { operation: ['redactionPreview'], matchSource: ['selections'] },
+		wrapArrayAs: 'matches',
 	}),
 	{
 		displayName: 'Optional Fields',

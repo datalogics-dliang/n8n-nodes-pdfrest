@@ -1,4 +1,9 @@
-import type { IExecuteSingleFunctions, IHttpRequestOptions } from 'n8n-workflow';
+import { Expression } from 'n8n-workflow';
+import type {
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	IWorkflowDataProxyData,
+} from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import {
 	redactionPreviewDescription,
@@ -187,7 +192,7 @@ describe('Preview Text Redactions operation', () => {
 		expect(responseRequest.headers).toEqual({ Accept: 'application/json' });
 	});
 
-	it('preserves the legacy default mode and accepts search selections', async () => {
+	it('preserves the legacy default mode and the selections example', () => {
 		const source = redactionPreviewDescription.find(({ name }) => name === 'matchSource');
 		const field = redactionPreviewDescription.find(({ name }) => name === 'selections')!;
 		expect(source?.default).toBe('findText');
@@ -198,10 +203,26 @@ describe('Preview Text Redactions operation', () => {
 			text: 'Project Aurora',
 			locations: [{ page: 1, rects: [{ x: 72, y: 640, width: 85.2, height: 12 }] }],
 		});
-		const context = { getNodeParameter: () => 'resourceId' } as unknown as IExecuteSingleFunctions;
-		const request = { url: '/preview', body: { selections } };
-		await field.routing!.send!.preSend![0].call(context, request);
-		expect(request.body).toEqual({ selections });
+	});
+
+	describe.each(['resourceId', 'inputFile'])('selections with %s input', (inputType) => {
+		it.each(['={{ $json.matches }}', '={{ { matches: $json.matches } }}'])(
+			'prepares the same request for %s',
+			async (expression) => {
+				const field = redactionPreviewDescription.find(({ name }) => name === 'selections')!;
+				const expected = JSON.parse(field.default as string);
+				const data = { $json: expected } as IWorkflowDataProxyData;
+				const selections = new Expression('UTC').resolveSimpleParameterValue(expression, data);
+				const request = { url: '/preview', body: { selections } };
+				const context = { getNodeParameter: () => inputType } as unknown as IExecuteSingleFunctions;
+
+				await field.routing!.send!.preSend![0].call(context, request);
+
+				expect(request.body).toEqual({
+					selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
+				});
+			},
+		);
 	});
 
 	it.each(['resourceId', 'inputFile'])('encodes padding for %s', async (inputType) => {
