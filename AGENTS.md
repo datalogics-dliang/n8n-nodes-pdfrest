@@ -54,7 +54,9 @@ not add a token fallback or publish locally.
 
 - Treat [`CONTRIBUTING.md`](CONTRIBUTING.md) as the human contributor entry
   point and [`docs/ci.md`](docs/ci.md) as the canonical CI and release runbook.
-  Update the runbook in the same change as any behavior it describes.
+  Update the runbook when a change affects how contributors configure, run,
+  troubleshoot, or release through CI. Keep per-operation coverage, fixture
+  values, and assertions in the workflow definitions and tests.
 - Run static CI for every pull request, every push to `develop`, and manual
   dispatches. Test package compatibility on Node.js 22.22.0 and 24.19.0.
   Use the Node.js 24 version in `.nvmrc` for development, live integration,

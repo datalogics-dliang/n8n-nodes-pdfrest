@@ -39,6 +39,11 @@ Defer a workflow addition that needs a new prerequisite API call, a multi-operat
 
 When editing an n8n workflow definition, use serialized node parameter names and option values from the descriptor. Set each applicable Input Source selector explicitly, including role-specific selectors: use `inputType: "inputFile"` with the correct binary field when a read node supplies the primary file, or `inputType: "resourceId"` with `resourceId` when an upstream API result supplies its ID. Use the descriptor's serialized names for secondary files. Do not rely on editor defaults, and do not add an upload step when the operation accepts the binary file directly. Check the actual upstream output, connections, error path, and completion input; add a focused fixture test for that source choice and route.
 
-Preserve existing node IDs and credential references, and update `docs/ci.md` with the CI behavior. Verify exact allowed top-level keys and render the workflow with the integration renderer. If API-response metadata needs cleanup, use `sanitize-n8n-workflow-export`. Do not treat the published-package scan as a test of these unpublished changes.
+Preserve existing node IDs and credential references. Keep per-operation
+coverage and fixture details in the workflow definitions and tests. Update
+`docs/ci.md` only when contributors need different instructions to configure,
+run, troubleshoot, or release through CI.
+
+Verify exact allowed top-level keys and render the workflow with the integration renderer. If API-response metadata needs cleanup, use `sanitize-n8n-workflow-export`. Do not treat the published-package scan as a test of these unpublished changes.
 
 Finish with the reviewed spec version, implemented features, ordered commits, validation results, and any deferred CI branches or unresolved API discrepancies.
