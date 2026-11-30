@@ -94,7 +94,12 @@ describe('JSON documentation notices', () => {
 				name: noticeName,
 				type: 'notice',
 				default: '',
-				displayOptions: { show: { operation: [operation] } },
+				displayOptions: {
+					show: {
+						operation: [operation],
+						...(operation === 'redactionPreview' ? { matchSource: ['findText'] } : {}),
+					},
+				},
 			});
 
 			const optionalFieldNames = description.flatMap((field) =>

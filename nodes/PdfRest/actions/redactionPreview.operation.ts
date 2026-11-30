@@ -9,6 +9,11 @@ import {
 import { createNonEmptyBodyStringField } from '../helpers/bodyFields';
 import { createIncludeFileInfoField, createResponseTypeField } from '../helpers/headers';
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
+import {
+	createMatchSourceField,
+	createSearchJsonField,
+	searchSelectionsExample,
+} from '../helpers/searchModify';
 
 const redactionsExample = JSON.stringify(
 	[
@@ -94,6 +99,49 @@ function createRedactionsPreSend(): PreSendAction {
 	};
 }
 
+const paddingExample = { top: 4, right: 0, bottom: 4, left: 0 };
+const paddingEdges = new Set(Object.keys(paddingExample));
+
+const prepareRedactionPadding: PreSendAction = async function (request) {
+	const body = request.body as IDataObject;
+	const raw = body?.redaction_padding;
+	if (raw === undefined) return request;
+
+	let padding: unknown = raw;
+	try {
+		if (typeof raw === 'string') padding = JSON.parse(raw);
+	} catch {
+		throw new NodeOperationError(this.getNode(), 'Redaction Padding must contain valid JSON.');
+	}
+	if (
+		!padding ||
+		typeof padding !== 'object' ||
+		Array.isArray(padding) ||
+		Object.entries(padding).some(
+			([edge, amount]) =>
+				!paddingEdges.has(edge) ||
+				typeof amount !== 'number' ||
+				!Number.isFinite(amount) ||
+				amount < 0,
+		)
+	) {
+		throw new NodeOperationError(
+			this.getNode(),
+			'Redaction Padding must contain nonnegative numbers for the top, right, bottom, or left edges.',
+		);
+	}
+
+	// A filename-free JSON part is parsed as a field by pdfRest.
+	request.body = {
+		...body,
+		redaction_padding:
+			this.getNodeParameter('inputType', 'inputFile') === 'inputFile'
+				? new File([JSON.stringify(padding)], '', { type: 'application/json' })
+				: padding,
+	} as IDataObject;
+	return request;
+};
+
 export const redactionPreviewOperation: INodePropertyOptions = createResourceIdOperation({
 	name: 'Generate Redaction Preview PDF',
 	value: 'redactionPreview',
@@ -105,6 +153,7 @@ export const redactionPreviewOperation: INodePropertyOptions = createResourceIdO
 
 export const redactionPreviewDescription: INodeProperties[] = [
 	createResourceIdField('redactionPreview'),
+	createMatchSourceField('redactionPreview'),
 	{
 		displayName: 'Redactions',
 		name: 'redactions',
@@ -114,6 +163,7 @@ export const redactionPreviewDescription: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				operation: ['redactionPreview'],
+				matchSource: ['findText'],
 			},
 		},
 		description:
@@ -132,8 +182,15 @@ export const redactionPreviewDescription: INodeProperties[] = [
 		name: 'redactionsNotice',
 		type: 'notice',
 		default: '',
-		displayOptions: { show: { operation: ['redactionPreview'] } },
+		displayOptions: { show: { operation: ['redactionPreview'], matchSource: ['findText'] } },
 	},
+	createSearchJsonField({
+		displayName: 'Selections',
+		name: 'selections',
+		example: searchSelectionsExample,
+		description: 'Search results or user-supplied page regions to mark for redaction',
+		show: { operation: ['redactionPreview'], matchSource: ['selections'] },
+	}),
 	{
 		displayName: 'Optional Fields',
 		name: 'options',
@@ -153,6 +210,18 @@ export const redactionPreviewDescription: INodeProperties[] = [
 				bodyProperty: 'output',
 				description: 'The name of the generated redaction preview PDF without an extension',
 			}),
+			{
+				displayName: 'Redaction Padding',
+				name: 'redactionPadding',
+				type: 'json',
+				default: JSON.stringify(paddingExample, null, 2),
+				description:
+					'Extra space around each redaction box in PDF points, where 72 points equal one inch',
+				hint: 'Use top, right, bottom, or left to expand a box. Check the preview before applying redactions.',
+				routing: {
+					send: { type: 'body', property: 'redaction_padding', preSend: [prepareRedactionPadding] },
+				},
+			},
 			createResponseTypeField('redactionPreview'),
 		],
 	},
