@@ -120,11 +120,20 @@ export function createMatchSourceField(operation: string): INodeProperties {
 		name: 'matchSource',
 		type: 'options',
 		options: [
-			{ name: 'Find Text', value: 'findText' },
-			{ name: 'Search Results or Selections', value: 'selections' },
+			{
+				name: 'Enter Search Rules',
+				value: 'findText',
+				description: 'Enter text, a pattern, or a preset to find matches in the PDF',
+			},
+			{
+				name: 'Use Existing Matches',
+				value: 'selections',
+				description:
+					'Use results from Search PDF or AI Search PDF, or provide page coordinates for the same PDF',
+			},
 		],
 		default: 'findText',
 		displayOptions: { show: { operation: [operation] } },
-		description: 'Choose whether to find text in this request or use previously selected regions',
+		description: 'How to choose which text or page regions the operation affects',
 	};
 }
