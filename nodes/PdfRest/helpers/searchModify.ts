@@ -1,0 +1,105 @@
+import {
+	NodeOperationError,
+	type IDataObject,
+	type INodeProperties,
+	type PreSendAction,
+} from 'n8n-workflow';
+import { createNonEmptyBodyStringField } from './bodyFields';
+import { createIncludeFileInfoField, createResponseTypeField } from './headers';
+
+interface StructuredField {
+	displayName: string;
+	name: string;
+	example: IDataObject | IDataObject[];
+	description: string;
+	show: NonNullable<INodeProperties['displayOptions']>['show'];
+	validate?: (value: IDataObject | IDataObject[], body: IDataObject) => string | undefined;
+}
+
+export function createSearchJsonField({
+	displayName,
+	name,
+	example,
+	description,
+	show,
+	validate,
+}: StructuredField): INodeProperties {
+	const isArray = Array.isArray(example);
+	const prepare: PreSendAction = async function (request) {
+		const body = { ...(request.body as IDataObject) };
+		const raw = body[name];
+		let value: unknown = raw;
+		try {
+			if (typeof raw === 'string') value = JSON.parse(raw);
+		} catch {
+			throw new NodeOperationError(this.getNode(), `${displayName} must contain valid JSON.`);
+		}
+
+		if (
+			!value ||
+			typeof value !== 'object' ||
+			Array.isArray(value) !== isArray ||
+			(isArray && !(value as unknown[]).length)
+		) {
+			const shape = isArray ? 'a non-empty array' : 'an object';
+			throw new NodeOperationError(this.getNode(), `${displayName} must contain ${shape}.`);
+		}
+
+		const structured = value as IDataObject | IDataObject[];
+		const error = validate?.(structured, body);
+		if (error) throw new NodeOperationError(this.getNode(), error);
+
+		body[name] =
+			this.getNodeParameter('inputType', 'inputFile') === 'inputFile'
+				? JSON.stringify(structured)
+				: structured;
+		request.body = body;
+		return request;
+	};
+
+	return {
+		displayName,
+		name,
+		type: 'json',
+		required: true,
+		default: JSON.stringify(example, null, 2),
+		description,
+		displayOptions: { show },
+		routing: { send: { type: 'body', property: name, preSend: [prepare] } },
+	};
+}
+
+export function createSearchPagesField(): INodeProperties {
+	return {
+		displayName: 'Pages',
+		name: 'pages',
+		type: 'string',
+		default: '1-last',
+		description: 'The pages to search, using page numbers, ranges, and last',
+		routing: { send: { type: 'body', property: 'pages' } },
+	};
+}
+
+export function createSearchModifyOptions(
+	operation: string,
+	fields: INodeProperties[],
+): INodeProperties {
+	return {
+		displayName: 'Optional Fields',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: { operation: [operation] } },
+		options: [...fields, createIncludeFileInfoField(operation), createResponseTypeField(operation)],
+	};
+}
+
+export function createSearchOutputNameField(description: string): INodeProperties {
+	return createNonEmptyBodyStringField({
+		displayName: 'Output File Name',
+		name: 'output',
+		bodyProperty: 'output',
+		description,
+	});
+}

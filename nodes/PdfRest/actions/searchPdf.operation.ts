@@ -1,0 +1,58 @@
+import type { IDataObject, INodeProperties } from 'n8n-workflow';
+import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
+import {
+	createSearchJsonField,
+	createSearchModifyOptions,
+	createSearchOutputNameField,
+	createSearchPagesField,
+} from '../helpers/searchModify';
+
+export const searchPdfOperation = createResourceIdOperation({
+	name: 'Search PDF',
+	value: 'searchPdf',
+	action: 'Extract · Search PDF Text',
+	description: 'Find exact text, regular expressions, or predefined patterns in a PDF',
+	path: '/search-results',
+});
+
+export function createPdfSearchDescription(
+	operation: string,
+	example: IDataObject[],
+	description: string,
+): INodeProperties[] {
+	const output = createSearchOutputNameField(
+		'The name of the generated JSON file without an extension',
+	);
+	return [
+		createResourceIdField(operation),
+		createSearchJsonField({
+			displayName: 'Searches',
+			name: 'searches',
+			example,
+			description,
+			show: { operation: [operation] },
+		}),
+		createSearchModifyOptions(operation, [
+			{ ...output, displayOptions: { show: { outputType: ['file'] } } },
+			{
+				displayName: 'Output Type',
+				name: 'outputType',
+				type: 'options',
+				options: [
+					{ name: 'File', value: 'file' },
+					{ name: 'JSON', value: 'json' },
+				],
+				default: 'json',
+				description: 'Choose whether to return matches inline or as a downloadable JSON file',
+				routing: { send: { type: 'body', property: 'output_type' } },
+			},
+			createSearchPagesField(),
+		]),
+	];
+}
+
+export const searchPdfDescription = createPdfSearchDescription(
+	'searchPdf',
+	[{ type: 'literal', value: 'Project Aurora' }],
+	'Search definitions with a literal, regex, or preset type, a value, and optional content scope',
+);

@@ -36,6 +36,7 @@ const multipleOutputFileOperations = new Set([
 const fileOutputTypeOperations = new Set([
 	'convertMarkdown',
 	'extractText',
+	'searchPdf',
 	'summarize',
 	'translate',
 ]);
