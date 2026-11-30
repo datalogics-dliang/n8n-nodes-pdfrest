@@ -28,11 +28,12 @@ is ready. Create a local owner and look for **pdfRest API Toolkit** in the
 node picker. The launcher uses `.n8n-version` for the exact n8n release,
 starts the scaffold watcher, and stops both processes with Ctrl+C.
 
-Local n8n state lives in `tmp/n8n-dev/`. Set `N8N_USER_FOLDER` to use
-another development profile. The first launch may take a few minutes while
-npm installs the pinned server. Startup and SQLite errors appear in the
-terminal. The launcher prints the path to the separate TypeScript watcher
-log.
+Local n8n state lives in `~/.n8n-node-cli/`. Set `N8N_USER_FOLDER` to use
+another development profile. Back up an existing profile before opening it
+with a newer n8n version, which may migrate its SQLite database. The first
+launch may take a few minutes while npm installs the pinned server. Startup
+and SQLite errors appear in the terminal. The launcher prints the path to
+the separate TypeScript watcher log.
 
 The live integration harness uses the same n8n pin and reads the CLI version
 from `.n8n-cli-version`.
@@ -48,7 +49,7 @@ In the first terminal, start the scaffold watcher and wait for its first
 successful build:
 
 ```bash
-export N8N_USER_FOLDER="${N8N_USER_FOLDER:-$PWD/tmp/n8n-dev}"
+export N8N_USER_FOLDER="${N8N_USER_FOLDER:-$HOME/.n8n-node-cli}"
 mkdir -p "$N8N_USER_FOLDER"
 npm exec -- n8n-node dev --external-n8n --custom-user-folder "$N8N_USER_FOLDER"
 ```
@@ -56,7 +57,7 @@ npm exec -- n8n-node dev --external-n8n --custom-user-folder "$N8N_USER_FOLDER"
 In the second terminal, start the pinned n8n server:
 
 ```bash
-export N8N_USER_FOLDER="${N8N_USER_FOLDER:-$PWD/tmp/n8n-dev}"
+export N8N_USER_FOLDER="${N8N_USER_FOLDER:-$HOME/.n8n-node-cli}"
 N8N_DEV_RELOAD=true N8N_HOST=localhost N8N_LISTEN_ADDRESS=127.0.0.1 \
   npm exec --yes --package="n8n@$(cat .n8n-version)" -- n8n start
 ```
