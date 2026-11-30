@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { pdfRestDescription } from '../../nodes/PdfRest/actions';
+import jsonWorkflow from '../workflows/test-all-endpoints-json-upload.json';
+
+type Workflow = {
+	nodes: Array<{
+		name: string;
+		type: string;
+		onError?: string;
+		parameters: Record<string, unknown>;
+	}>;
+	connections: Record<string, { main: Array<Array<{ node: string; index: number }>> }>;
+};
+
+const cases = [
+	['Search PDF', 'searchPdf', '/search-results'],
+	['AI Search PDF', 'aiSearchPdf', '/ai-search-results'],
+	['Highlight PDF Text', 'highlightPdf', '/pdf-with-highlighted-text'],
+	['Replace PDF Text', 'replacePdfText', '/pdf-with-replaced-text'],
+] as const;
+
+const merge = 'Merge Search and Modification Results';
+
+function verifySearchBranches(
+	workflow: Workflow,
+	source: string,
+	root: string,
+	parameters: Record<string, string>,
+) {
+	const node = (name: string) => workflow.nodes.find((entry) => entry.name === name);
+	const edge = (target: string, index = 0) => ({ node: target, type: 'main', index });
+	expect(node(merge)?.parameters.numberInputs).toBe(cases.length);
+	for (const [index, [name, operation, path]] of cases.entries()) {
+		const result = `Record ${name} Result`;
+		expect(node(name)).toMatchObject({
+			onError: 'continueErrorOutput',
+			parameters: { operation, ...parameters },
+		});
+		expect(workflow.connections[source].main[0]).toContainEqual(edge(name));
+		expect(workflow.connections[name].main).toEqual([[edge(result)], [edge(result)]]);
+		expect(node(result)?.parameters.jsonOutput).toContain('$prevNode.name');
+		expect(workflow.connections[result].main).toEqual([[edge(merge, index)]]);
+		const option = pdfRestDescription
+			.find(({ name }) => name === 'operation')
+			?.options?.find(({ value }) => value === operation);
+		expect(option?.routing?.request).toMatchObject({ method: 'POST', url: path });
+	}
+	const rootIndex = Number(node(root)?.parameters.numberInputs) - 1;
+	expect(workflow.connections[merge].main).toEqual([[edge(root, rootIndex)]]);
+}
+
+describe('Search and modification live workflows', () => {
+	it('uses the existing uploaded resource ID and reports all outcomes', () => {
+		verifySearchBranches(jsonWorkflow, 'pdfRest', 'Merge All Results', {
+			inputType: 'resourceId',
+			resourceId: '={{ $json.files[0].id }}',
+		});
+	});
+	it('completes every search branch if the shared upload fails', () => {
+		for (const [index, [name]] of cases.entries()) {
+			const skipped = `Record ${name} Skipped After Shared Upload Failure`;
+			expect(jsonWorkflow.connections.pdfRest.main[1]).toContainEqual({
+				node: skipped,
+				type: 'main',
+				index: 0,
+			});
+			expect((jsonWorkflow as Workflow).connections[skipped].main).toEqual([
+				[{ node: merge, type: 'main', index }],
+			]);
+		}
+	});
+});
