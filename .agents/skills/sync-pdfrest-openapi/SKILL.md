@@ -20,6 +20,11 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   Operations bullets where useful. Put field details and usage examples in
   node help or link to the official pdfRest documentation from the relevant
   field. Add a dedicated README section for a tool only when requested.
+- Review new plain string fields, including fields inherited from shared
+  factories, for places where an example clarifies the expected input.
+  Use the field's `placeholder` for a short example that fits the supported
+  format, such as a page range or a filename stem. Keep functional defaults
+  as specified and use a description or hint for essential instructions.
 - For every new JSON field, follow schema references to its OpenAPI example
   and use that exact value as the field's initial default when the user selects
   it. Link to the official documentation for that specific field: use a hint
