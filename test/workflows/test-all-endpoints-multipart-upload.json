@@ -1158,9 +1158,13 @@
       "parameters": {
         "operation": "rasterize",
         "options": {
-          "includeFileInfo": false
+          "includeFileInfo": false,
+          "colorModel": "cmyk",
+          "resolution": 144
         },
-        "requestOptions": {}
+        "requestOptions": {},
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data"
       },
       "type": "CUSTOM.pdfRest",
       "typeVersion": 1,
@@ -1489,7 +1493,7 @@
     },
     {
       "parameters": {
-        "numberInputs": 6
+        "numberInputs": 7
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -1898,9 +1902,13 @@
         "operation": "redactionPreview",
         "redactions": "[{\"type\":\"preset\",\"value\":\"date\"}]",
         "options": {
-          "includeFileInfo": false
+          "includeFileInfo": false,
+          "redactionPadding": "{\"top\":4,\"right\":0,\"bottom\":4,\"left\":0}"
         },
-        "requestOptions": {}
+        "requestOptions": {},
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "findText"
       },
       "type": "CUSTOM.pdfRest",
       "typeVersion": 1,
@@ -3139,6 +3147,200 @@
       ],
       "id": "f4aa7d02-1886-4ff0-b02d-3c47060569f6",
       "name": "Record Aggregate PostScript and Job Options Error"
+    },
+    {
+      "parameters": {
+        "operation": "searchPdf",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "searches": "[{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"}]",
+        "downloadOutputFiles": true,
+        "outputFileDataFieldName": "searchResults",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1",
+          "outputType": "file"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        14016
+      ],
+      "id": "8733c6c2-7076-4ca6-badb-3df32596dc5a",
+      "name": "Search PDF",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        14016
+      ],
+      "id": "536b697a-f974-4636-9b96-9aaaf96a1c00",
+      "name": "Record Search PDF Result"
+    },
+    {
+      "parameters": {
+        "operation": "aiSearchPdf",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "searches": "[{\"type\":\"ai_preset\",\"value\":\"person_name\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        14208
+      ],
+      "id": "8c3196db-6cfa-4ab2-ae2f-b78f09f77349",
+      "name": "AI Search PDF",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        14208
+      ],
+      "id": "275ecb69-570f-4a52-b6e3-7df4112852fe",
+      "name": "Record AI Search PDF Result"
+    },
+    {
+      "parameters": {
+        "operation": "highlightPdf",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "findText",
+        "searches": "[{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        14400
+      ],
+      "id": "a9887da5-bd37-4ccb-923b-4db57b2106c2",
+      "name": "Highlight PDF Text",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        14400
+      ],
+      "id": "174c6e62-48b3-4139-abd1-4ebfbc17ee23",
+      "name": "Record Highlight PDF Text Result"
+    },
+    {
+      "parameters": {
+        "operation": "replacePdfText",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "findText",
+        "replacements": "[{\"search\":{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"},\"replacement\":\"Example\",\"layout_mode\":\"shrink_to_fit\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        14592
+      ],
+      "id": "8f109514-bc41-44c8-9006-848aeeb74db9",
+      "name": "Replace PDF Text",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        14592
+      ],
+      "id": "46db7cb3-d2f1-479a-a353-e6e680840383",
+      "name": "Record Replace PDF Text Result"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        14304
+      ],
+      "id": "12ba880b-ddb6-4bbb-b8af-da933b44a857",
+      "name": "Merge Search and Modification Results"
     }
   ],
   "connections": {
@@ -3461,6 +3663,26 @@
           },
           {
             "node": "Upload for Resource Retrieval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Search PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Highlight PDF Text",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Replace PDF Text",
             "type": "main",
             "index": 0
           }
@@ -5615,6 +5837,133 @@
             "node": "Merge Complex Results 2",
             "type": "main",
             "index": 4
+          }
+        ]
+      ]
+    },
+    "Search PDF": {
+      "main": [
+        [
+          {
+            "node": "Record Search PDF Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Search PDF Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Search PDF Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Search PDF": {
+      "main": [
+        [
+          {
+            "node": "Record AI Search PDF Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record AI Search PDF Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record AI Search PDF Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Highlight PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Record Highlight PDF Text Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Highlight PDF Text Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Highlight PDF Text Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Replace PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Record Replace PDF Text Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Replace PDF Text Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Replace PDF Text Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge Search and Modification Results": {
+      "main": [
+        [
+          {
+            "node": "Merge All Workflow Results",
+            "type": "main",
+            "index": 6
           }
         ]
       ]

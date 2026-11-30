@@ -207,6 +207,16 @@ diagnostics directory.
 Secret-bearing bootstrap files remain outside both diagnostics locations and
 are deleted before the job exits.
 
+Both live workflows exercise Search PDF, AI Search PDF, Highlight PDF Text,
+and Replace PDF Text on their existing shared PDF. The JSON upload workflow
+uses the uploaded resource ID and emits a skipped result for each of these
+branches if the shared upload fails. The multipart workflow reads the same
+local fixture used by its other one-call operations and downloads the Search
+PDF JSON result. The existing Rasterize PDF and Redaction Preview branches
+exercise custom resolution, color model, and padding. Selection-based
+modification is covered by contract tests since a live selection workflow
+requires a preceding search and, for replacement, supplying each replacement.
+
 The harness does not automatically retry pdfRest operation failures. Many
 operations consume quota or are not safely idempotent, so three blanket retries
 could multiply cost or side effects. Local owner/API-key requests have a

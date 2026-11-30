@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pdfRestDescription } from '../../nodes/PdfRest/actions';
 import jsonWorkflow from '../workflows/test-all-endpoints-json-upload.json';
+import multipartWorkflow from '../workflows/test-all-endpoints-multipart-upload.json';
 
 type Workflow = {
 	nodes: Array<{
@@ -68,5 +69,24 @@ describe('Search and modification live workflows', () => {
 				[{ node: merge, type: 'main', index }],
 			]);
 		}
+	});
+	it('uses the existing local PDF and downloads the search result file', () => {
+		verifySearchBranches(
+			multipartWorkflow,
+			'Read/Write Files from Disk',
+			'Merge All Workflow Results',
+			{
+				inputType: 'inputFile',
+				inputFileDataFieldName: 'data',
+			},
+		);
+		const read = multipartWorkflow.nodes.find(({ name }) => name === 'Read/Write Files from Disk');
+		expect(read?.parameters.fileSelector).toBe('test/fixtures/01-sample-pdf.pdf');
+		const search = multipartWorkflow.nodes.find(({ name }) => name === 'Search PDF');
+		expect(search?.parameters).toMatchObject({
+			downloadOutputFiles: true,
+			outputFileDataFieldName: 'searchResults',
+			options: { outputType: 'file' },
+		});
 	});
 });
