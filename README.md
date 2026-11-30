@@ -14,8 +14,9 @@ The node groups its operations by task:
 - **Convert:** convert files or webpages to PDF; convert PDFs to BMP, GIF, JPG,
   PNG, TIFF, Excel, PowerPoint, Word, Markdown, PostScript, PDF/A, and PDF/X.
 - **Extract and analyze:** extract images and text, make PDFs searchable with
-  OCR, search PDF text, query PDF information, summarize PDFs, translate PDF
-  text, and validate ZUGFeRD or Factur-X invoice PDFs.
+  OCR, search PDF text with optional AI search on pdfRest Cloud, query PDF
+  information, summarize PDFs, translate PDF text, and validate ZUGFeRD or
+  Factur-X invoice PDFs.
 - **Forms:** import and export form data, flatten forms, and convert XFA forms
   to AcroForms.
 - **Optimize:** compress PDFs, convert colors, flatten annotations, layers, or
@@ -147,26 +148,6 @@ pdfRest API Toolkit Container 2.58.0. Use the same self-hosted credential for
 submission, polling, and retrieval. Polling does not extend the configured
 retention period. Replicas must share the output volume or route all three
 calls to the same Container instance.
-
-### Search and Modify PDF Text
-
-**Search PDF** finds literal text, regular expressions, and predefined
-patterns. **AI Search PDF** is available on pdfRest Cloud and finds text by
-category or description. Both return matches with page coordinates. Use JSON
-output to pass the matches to a downstream node, or choose File to save the
-results as a JSON file.
-
-**Highlight PDF Text**, **Replace PDF Text**, and **Generate Redaction Preview
-PDF** can find text in the same request or use selections from a search. To use
-selections, pass the result JSON and the original PDF. For replacement, add a
-`replacement` string to every retained match and keep the original matched
-text and coordinates unchanged. For redaction, review the preview before
-applying redactions. Optional padding expands its boxes by the specified
-number of PDF points on each edge.
-
-**Rasterize PDF** offers optional resolution and RGB or CMYK output.
-**OCR PDF to Add Searchable Text** supports language codes and includes
-options for vertical text and additional language packs on Container.
 
 ## Node.js Compatibility
 
