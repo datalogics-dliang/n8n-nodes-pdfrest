@@ -2,15 +2,16 @@
 
 ## Supported Versions
 
-The primary development and live-test runtime is Node.js 22.22.0. Static CI
-also tests Node.js 24.19.0. Odd-numbered Node.js releases, including Node.js
-23, are not supported targets.
+Development, live integration, and release jobs use Node.js 24.19.0 from
+`.nvmrc`. Static CI also checks package compatibility on Node.js 22.22.0.
+Odd-numbered Node.js releases are unsupported.
 
 Run `nvm use` from the repository root to select the version in `.nvmrc`. If
 `nvm current` reports `system`, nvm has not selected the repository version.
 
-The integration harness reads the exact n8n and `@n8n/cli` versions from
-`.n8n-version` and `.n8n-cli-version`.
+`npm run dev` and the integration harness read the same exact n8n version
+from `.n8n-version`. The integration harness reads the `@n8n/cli` version
+from `.n8n-cli-version`.
 
 ## Documentation Distribution
 
@@ -328,7 +329,7 @@ build, lint, unit/API-contract tests, and applicable CI checks.
 After GitHub Actions publishes the release, the scan must pass against that
 exact version before it is declared ready for n8n verification. The publish
 workflow performs this check automatically. To repeat it manually, use Node.js
-22.22.0 and the same pinned scanner version as the publish workflow:
+24.19.0 and the same pinned scanner version as the publish workflow:
 
 ```bash
 PACKAGE_VERSION=0.2.0 # Replace with the exact published release version

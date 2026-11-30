@@ -151,10 +151,11 @@ calls to the same Container instance.
 
 ## Node.js Compatibility
 
-- Primary tested n8n version: 2.34.5
-- Supported Node.js versions for self-hosted installations: 22 and 24
-- Primary development runtime: Node.js 22.22.0
-- Additional CI target: Node.js 24.19.0
+- Primary tested n8n version: 2.49.9
+- Package runtime supports Node.js 22.22.0 and later 22.x releases, and
+  Node.js 24.19.0 and later 24.x releases.
+- Primary development runtime: Node.js 24.19.0
+- Additional package compatibility check: Node.js 22.22.0
 
 Odd-numbered Node.js releases are not supported. The package adds no external
 runtime dependencies and uses n8n's built-in request helpers.

@@ -4,7 +4,7 @@
 	"description": "Convert, compress, secure, OCR, and extract PDF data, built on the Adobe PDF Library. Runs in the cloud or self-hosted.",
 	"license": "MIT",
 	"engines": {
-		"node": "^22.22.0 || ^24.0.0"
+		"node": "^22.22.0 || ^24.19.0"
 	},
 	"homepage": "https://pdfrest.com",
 	"keywords": [
@@ -30,7 +30,7 @@
 	"scripts": {
 		"build": "n8n-node build",
 		"build:watch": "tsc --watch",
-		"dev": "n8n-node dev",
+		"dev": "node scripts/dev.mjs",
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
 		"release": "n8n-node release",

@@ -14,18 +14,57 @@ The public node display name is `pdfRest API Toolkit`.
 
 ## Development Setup
 
-Use Node.js 22.22.0 for development. Node.js 24.19.0 is the additional CI
-compatibility target; odd-numbered Node.js releases are unsupported.
+Use Node.js 24.19.0 for development. The published package also has a Node.js
+22.22.0 compatibility check in CI.
 
 ```bash
 nvm use
-npm ci
-npm run build
+npm install
+npm run dev
 ```
 
-If `nvm current` reports `system`, run `nvm use` before validating a change.
-The repository pins its n8n and `@n8n/cli` integration versions separately in
-`.n8n-version` and `.n8n-cli-version`.
+Open [localhost:5678](http://localhost:5678) when n8n reports that the editor
+is ready. Create a local owner and look for **pdfRest API Toolkit** in the
+node picker. The launcher uses `.n8n-version` for the exact n8n release,
+starts the scaffold watcher, and stops both processes with Ctrl+C.
+
+Local n8n state lives in `tmp/n8n-dev/`. Set `N8N_USER_FOLDER` to use
+another development profile. The first launch may take a few minutes while
+npm installs the pinned server. Startup and SQLite errors appear in the
+terminal. The launcher prints the path to the separate TypeScript watcher
+log.
+
+The live integration harness uses the same n8n pin and reads the CLI version
+from `.n8n-cli-version`.
+
+### Run n8n in a Separate Terminal
+
+Use two terminals when you want the TypeScript watcher and n8n server logs
+side by side. Run both commands from the repository root with Node.js 24.19.0
+and dependencies installed. Use the same absolute `N8N_USER_FOLDER` in both
+terminals if you override the default profile.
+
+In the first terminal, start the scaffold watcher and wait for its first
+successful build:
+
+```bash
+export N8N_USER_FOLDER="${N8N_USER_FOLDER:-$PWD/tmp/n8n-dev}"
+mkdir -p "$N8N_USER_FOLDER"
+npm exec -- n8n-node dev --external-n8n --custom-user-folder "$N8N_USER_FOLDER"
+```
+
+In the second terminal, start the pinned n8n server:
+
+```bash
+export N8N_USER_FOLDER="${N8N_USER_FOLDER:-$PWD/tmp/n8n-dev}"
+N8N_DEV_RELOAD=true N8N_HOST=localhost N8N_LISTEN_ADDRESS=127.0.0.1 \
+  npm exec --yes --package="n8n@$(cat .n8n-version)" -- n8n start
+```
+
+Open [localhost:5678](http://localhost:5678) and use Ctrl+C in each terminal
+to stop its process.
+
+## API Review Baseline
 
 The root `.pdfrest-openapi-version` file records the pdfRest OpenAPI revision
 used as the reference for reviewing node operations and request fields. Read
@@ -34,29 +73,6 @@ when reviewing API changes, and update this file in the same pull request that
 reviews a newer revision. This is a review baseline, not a claim that the node
 implements every endpoint or option in that revision. Describe any remaining
 gaps in the pull request.
-
-Start the local n8n development server with:
-
-```bash
-npm run dev
-```
-
-The default development command has a limited log window. To keep the n8n
-server logs visible in a separate terminal, use the following setup instead.
-
-Terminal 1:
-
-```bash
-npm run dev -- --external-n8n
-```
-
-Terminal 2:
-
-```bash
-N8N_USER_FOLDER="$HOME/.n8n-node-cli" \
-N8N_DEV_RELOAD=true \
-npx n8n@latest
-```
 
 ## Implementation Expectations
 

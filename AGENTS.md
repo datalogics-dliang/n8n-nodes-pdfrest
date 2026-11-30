@@ -56,12 +56,14 @@ not add a token fallback or publish locally.
   point and [`docs/ci.md`](docs/ci.md) as the canonical CI and release runbook.
   Update the runbook in the same change as any behavior it describes.
 - Run static CI for every pull request, every push to `develop`, and manual
-  dispatches. Test Node.js 22.22.0 and 24.19.0; use Node.js 22.22.0 for live
-  integration and publishing. Odd-numbered Node.js releases are unsupported.
+  dispatches. Test package compatibility on Node.js 22.22.0 and 24.19.0.
+  Use the Node.js 24 version in `.nvmrc` for development, live integration,
+  and publishing. Odd-numbered Node.js releases are unsupported.
 - Pin every GitHub Action to a full commit SHA and retain its release tag in a
   comment. Review upstream changes before accepting automated SHA updates.
-- Read the exact integration versions from `.n8n-version` and
-  `.n8n-cli-version`. Do not silently float n8n or `@n8n/cli` in CI.
+- Read the exact n8n version from `.n8n-version` for local development and
+  integration. Use the scaffold's `--external-n8n` watcher in `npm run dev`.
+  Read the integration CLI version from `.n8n-cli-version`.
 - Expose the live pdfRest credential only to same-repository pull requests
   other than Dependabot, pushes to `develop`, manual dispatches, and protected
   releases. Never use `pull_request_target` for live tests.
