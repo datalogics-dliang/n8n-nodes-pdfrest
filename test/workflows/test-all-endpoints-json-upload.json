@@ -3596,7 +3596,7 @@
         "inputType": "resourceId",
         "resourceId": "={{ $json.files[0].id }}",
         "matchSource": "findText",
-        "replacements": "[{\"search\":{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"},\"replacement\":\"Example\",\"layout_mode\":\"shrink_to_fit\"}]",
+        "replacements": "[{\"search\":{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"},\"replacement\":\"\",\"layout_mode\":\"shrink_to_fit\"}]",
         "options": {
           "includeFileInfo": false,
           "pages": "1"
