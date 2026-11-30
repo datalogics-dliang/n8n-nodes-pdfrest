@@ -16,6 +16,10 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
 ## Implement and commit
 
 - Reconcile each API feature or coherent group of related fields with the spec. Follow the repository's declarative node conventions, use n8n HTTP helpers, and add no external runtime dependencies. Keep credentials, operation registration, tests, and relevant documentation synchronized.
+- Keep `README.md` at overview level. Mention new tools briefly in the existing
+  Operations bullets where useful. Put field details and usage examples in
+  node help or link to the official pdfRest documentation from the relevant
+  field. Add a dedicated README section for a tool only when requested.
 - For every new JSON field, follow schema references to its OpenAPI example
   and use that exact value as the field's initial default when the user selects
   it. Link to the official documentation for that specific field: use a hint
