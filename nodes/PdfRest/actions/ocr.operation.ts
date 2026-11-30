@@ -70,6 +70,7 @@ export const ocrDescription: INodeProperties[] = [
 				name: 'additionalLanguages',
 				type: 'string',
 				default: '',
+				placeholder: 'e.g. ukr, pol',
 				description:
 					'Comma-separated codes for additional OCR language packs installed on your container',
 				hint: '<a href="https://docs.pdfrest.com/pdfrest-api-toolkit-container/adding-new-languages-for-ocr/" target="_blank">Add OCR languages to your container</a>',
