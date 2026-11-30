@@ -214,9 +214,13 @@ are deleted before the job exits.
 Both live workflows exercise Search PDF, AI Search PDF, Highlight PDF Text,
 and Replace PDF Text on their existing shared PDF. The JSON upload workflow
 uses the uploaded resource ID and emits a skipped result for each of these
-branches if the shared upload fails. The multipart workflow reads the same
-local fixture used by its other one-call operations and downloads the Search
-PDF JSON result. The existing Rasterize PDF and Redaction Preview branches
+branches if the shared upload fails. The multipart workflow reads
+`test/fixtures/01-sample-pdf.pdf` and downloads the Search PDF JSON result.
+Both workflows search page 1 for the literal word `minutes`. Replace PDF Text
+uses `reflow` to fit the slightly wider replacement `moments`. If you
+override `PDFREST_TEST_PDF_URL`, page 1 of the PDF must contain `minutes`
+in text that can accommodate the replacement.
+The existing Rasterize PDF and Redaction Preview branches
 exercise custom resolution, color model, and padding. Selection-based
 modification is covered by contract tests since a live selection workflow
 requires a preceding search and, for replacement, supplying each replacement.
