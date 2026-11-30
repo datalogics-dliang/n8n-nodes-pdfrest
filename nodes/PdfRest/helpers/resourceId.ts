@@ -25,17 +25,19 @@ export function createResourceIdOperation({
 interface ResourceIdFieldOptions {
 	inputType?: string;
 	description?: string;
+	placeholder?: string;
 }
 
 export function createResourceIdField(
 	operation: string,
-	{ inputType, description }: ResourceIdFieldOptions = {},
+	{ inputType, description, placeholder }: ResourceIdFieldOptions = {},
 ): INodeProperties {
 	return {
 		displayName: 'Resource ID',
 		name: 'resourceId',
 		type: 'string',
 		default: '',
+		...(placeholder ? { placeholder } : {}),
 		required: true,
 		displayOptions: {
 			show: {

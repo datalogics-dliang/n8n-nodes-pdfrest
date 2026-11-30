@@ -1,12 +1,13 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { createHexColorToRgbPreSend } from '../helpers/color';
-import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
+import { createResourceIdOperation } from '../helpers/resourceId';
 import {
 	createMatchSourceField,
 	createSearchJsonField,
 	createSearchModifyOptions,
 	createSearchOutputNameField,
 	createSearchPagesField,
+	createSearchResourceIdField,
 	searchSelectionsExample,
 } from '../helpers/searchModify';
 
@@ -26,6 +27,7 @@ const annotationFields: INodeProperties[] = [
 		name: 'author',
 		type: 'string',
 		default: '',
+		placeholder: 'e.g. Document Review Team',
 		typeOptions: { maxLength: 256 },
 		description: 'The author label on every highlight',
 		routing: { send: { type: 'body', property: 'author' } },
@@ -49,6 +51,7 @@ const annotationFields: INodeProperties[] = [
 		name: 'comment',
 		type: 'string',
 		default: '',
+		placeholder: 'e.g. Confirm this clause before signing',
 		typeOptions: { maxLength: 4096, rows: 3 },
 		description: 'The comment attached to every highlight',
 		routing: { send: { type: 'body', property: 'comment' } },
@@ -75,6 +78,7 @@ const annotationFields: INodeProperties[] = [
 		name: 'subject',
 		type: 'string',
 		default: '',
+		placeholder: 'e.g. Contract review',
 		typeOptions: { maxLength: 256 },
 		description: 'The subject label on every highlight',
 		routing: { send: { type: 'body', property: 'subject' } },
@@ -82,7 +86,7 @@ const annotationFields: INodeProperties[] = [
 ];
 
 export const highlightPdfDescription: INodeProperties[] = [
-	createResourceIdField(operation),
+	createSearchResourceIdField(operation),
 	createMatchSourceField(operation),
 	createSearchJsonField({
 		displayName: 'Searches',
@@ -101,7 +105,10 @@ export const highlightPdfDescription: INodeProperties[] = [
 	}),
 	createSearchModifyOptions(operation, [
 		...annotationFields,
-		createSearchOutputNameField('The name of the highlighted PDF without an extension'),
+		createSearchOutputNameField(
+			'The name of the highlighted PDF without an extension',
+			'e.g. highlighted-document',
+		),
 		{ ...createSearchPagesField(), displayOptions: { show: { '/matchSource': ['findText'] } } },
 	]),
 ];

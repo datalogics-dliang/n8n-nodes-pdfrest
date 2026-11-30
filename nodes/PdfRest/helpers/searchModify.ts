@@ -6,6 +6,7 @@ import {
 } from 'n8n-workflow';
 import { createNonEmptyBodyStringField } from './bodyFields';
 import { createIncludeFileInfoField, createResponseTypeField } from './headers';
+import { createResourceIdField } from './resourceId';
 
 interface StructuredField {
 	displayName: string;
@@ -69,12 +70,19 @@ export function createSearchJsonField({
 	};
 }
 
+export function createSearchResourceIdField(operation: string): INodeProperties {
+	return createResourceIdField(operation, {
+		placeholder: 'e.g. 0950b9bd-f046-4d3f-8ea3-d2894f1ae839',
+	});
+}
+
 export function createSearchPagesField(): INodeProperties {
 	return {
 		displayName: 'Pages',
 		name: 'pages',
 		type: 'string',
 		default: '1-last',
+		placeholder: 'e.g. 1,3-5',
 		description: 'The pages to search, using page numbers, ranges, and last',
 		routing: { send: { type: 'body', property: 'pages' } },
 	};
@@ -95,12 +103,16 @@ export function createSearchModifyOptions(
 	};
 }
 
-export function createSearchOutputNameField(description: string): INodeProperties {
+export function createSearchOutputNameField(
+	description: string,
+	placeholder: string,
+): INodeProperties {
 	return createNonEmptyBodyStringField({
 		displayName: 'Output File Name',
 		name: 'output',
 		bodyProperty: 'output',
 		description,
+		placeholder,
 	});
 }
 

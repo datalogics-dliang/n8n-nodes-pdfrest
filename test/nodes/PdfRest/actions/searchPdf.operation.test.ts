@@ -1,5 +1,6 @@
 import { NodeHelpers, type IExecuteSingleFunctions, type INodeProperties } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
+import { pdfRestDescription } from '../../../../nodes/PdfRest/actions';
 import { aiSearchPdfDescription } from '../../../../nodes/PdfRest/actions/aiSearchPdf.operation';
 import {
 	searchPdfDescription,
@@ -22,6 +23,26 @@ describe('Search PDF operation', () => {
 		});
 		expect(JSON.parse(searches.default as string)).toEqual(example);
 	});
+
+	it.each(['searchPdf', 'aiSearchPdf', 'highlightPdf', 'replacePdfText'])(
+		'preserves string examples in the assembled %s fields',
+		(operation) => {
+			const field = (name: string) =>
+				pdfRestDescription.find(
+					(field) =>
+						field.name === name && field.displayOptions?.show?.operation?.includes(operation),
+				);
+			const optional = (name: string) =>
+				field('options')?.options?.find((field) => field.name === name);
+			expect(field('resourceId')).toMatchObject({
+				default: '',
+				placeholder: expect.stringMatching(/^e\.g\. [\da-f-]{36}$/),
+				displayOptions: { show: { inputType: ['resourceId'] } },
+			});
+			expect(optional('output')).toMatchObject({ default: '', placeholder: expect.any(String) });
+			expect(optional('pages')).toMatchObject({ default: '1-last', placeholder: 'e.g. 1,3-5' });
+		},
+	);
 
 	it('sends parsed arrays in JSON resource ID requests', async () => {
 		const context = { getNodeParameter: () => 'resourceId' } as unknown as IExecuteSingleFunctions;

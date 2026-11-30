@@ -192,7 +192,11 @@ function addInputFileSources(description: INodeProperties[]): INodeProperties[] 
 
 		const [operation] = property.displayOptions.show.operation;
 		return typeof operation === 'string' && !operationsWithInputSources.has(operation)
-			? createInputSourceFields({ operation, file: { deferUpload: true } })
+			? createInputSourceFields({
+					operation,
+					file: { deferUpload: true },
+					resourceIdPlaceholder: property.placeholder,
+				})
 			: [property];
 	});
 }

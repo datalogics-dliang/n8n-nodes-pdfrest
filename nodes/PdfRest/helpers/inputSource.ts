@@ -32,6 +32,7 @@ interface InputSourceOptions {
 	file?: FileInputOptions;
 	operation: string;
 	resourceIdDescription?: string;
+	resourceIdPlaceholder?: string;
 	sources?: ['file', ...InputSource[]];
 	url?: UrlInputOptions;
 }
@@ -129,6 +130,7 @@ export function createInputSourceFields({
 	file = {},
 	operation,
 	resourceIdDescription,
+	resourceIdPlaceholder,
 	sources = ['file', 'resourceId'],
 	url = {},
 }: InputSourceOptions): INodeProperties[] {
@@ -213,7 +215,13 @@ export function createInputSourceFields({
 			},
 		},
 		...(hasResourceIdInput
-			? [createResourceIdField(operation, { inputType: 'resourceId', description: resourceIdDescription })]
+			? [
+					createResourceIdField(operation, {
+						inputType: 'resourceId',
+						description: resourceIdDescription,
+						placeholder: resourceIdPlaceholder,
+					}),
+				]
 			: []),
 		...fileInputFields,
 		...urlInputFields,

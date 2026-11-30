@@ -12,6 +12,7 @@ interface NonEmptyBodyStringFieldOptions {
 	bodyProperty: string;
 	description: string;
 	password?: boolean;
+	placeholder?: string;
 }
 
 function createNonEmptyBodyStringPreSend(
@@ -44,6 +45,7 @@ export function createNonEmptyBodyStringField({
 	bodyProperty,
 	description,
 	password = false,
+	placeholder,
 }: NonEmptyBodyStringFieldOptions): INodeProperties {
 	return {
 		displayName,
@@ -51,6 +53,7 @@ export function createNonEmptyBodyStringField({
 		type: 'string',
 		...(password ? { typeOptions: { password: true } } : {}),
 		default: '',
+		...(placeholder ? { placeholder } : {}),
 		description,
 		routing: {
 			send: {

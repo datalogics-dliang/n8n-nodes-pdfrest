@@ -1,11 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
+import { createResourceIdOperation } from '../helpers/resourceId';
 import {
 	createMatchSourceField,
 	createSearchJsonField,
 	createSearchModifyOptions,
 	createSearchOutputNameField,
 	createSearchPagesField,
+	createSearchResourceIdField,
 } from '../helpers/searchModify';
 
 const operation = 'replacePdfText';
@@ -19,7 +20,7 @@ export const replacePdfTextOperation = createResourceIdOperation({
 });
 
 export const replacePdfTextDescription: INodeProperties[] = [
-	createResourceIdField(operation),
+	createSearchResourceIdField(operation),
 	createMatchSourceField(operation),
 	createSearchJsonField({
 		displayName: 'Replacements',
@@ -63,7 +64,10 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		show: { operation: [operation], matchSource: ['selections'] },
 	}),
 	createSearchModifyOptions(operation, [
-		createSearchOutputNameField('The name of the modified PDF without an extension'),
+		createSearchOutputNameField(
+			'The name of the modified PDF without an extension',
+			'e.g. updated-document',
+		),
 		{ ...createSearchPagesField(), displayOptions: { show: { '/matchSource': ['findText'] } } },
 	]),
 ];
