@@ -59,10 +59,33 @@ describe('Rasterize PDF operation', () => {
 			displayOptions: { show: { operation: ['rasterize'] } },
 		});
 		expect(getField('options')?.options?.map(({ name }) => name)).toEqual([
+			'colorModel',
 			'includeFileInfo',
 			'output',
+			'resolution',
 			'responseType',
 		]);
+	});
+
+	it('defaults to RGB at 300 DPI when the options are added', () => {
+		expect(getOptionalField('colorModel')).toMatchObject({
+			default: 'rgb',
+			options: [{ value: 'rgb' }, { value: 'cmyk' }],
+		});
+		expect(getOptionalField('resolution')).toMatchObject({ default: 300 });
+	});
+
+	it.each([undefined, 12, 2400])('accepts resolution %s', async (resolution) => {
+		const request = { url: '/rasterized-pdf', body: { resolution } };
+		const validate = getOptionalField('resolution')!.routing!.send!.preSend![0];
+		await expect(validate.call(executionContext, request)).resolves.toBe(request);
+	});
+
+	it.each([11, 2401, 300.5])('rejects resolution %s', async (resolution) => {
+		const validate = getOptionalField('resolution')!.routing!.send!.preSend![0];
+		await expect(
+			validate.call(executionContext, { url: '/rasterized-pdf', body: { resolution } }),
+		).rejects.toThrow('Resolution must be a whole number');
 	});
 
 	it('routes the optional output filename and enforces its minimum length', async () => {
@@ -149,7 +172,7 @@ describe('Rasterize PDF operation', () => {
 				option.routing?.send?.type === 'body' ? [option.routing.send.property] : [],
 			),
 		]);
-		expect(bodyProperties).toEqual(['id', 'output']);
+		expect(bodyProperties).toEqual(['id', 'color_model', 'output', 'resolution']);
 	});
 
 	it('hides the multipart file field and every public binary input', () => {
