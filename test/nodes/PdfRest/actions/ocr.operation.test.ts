@@ -48,6 +48,7 @@ describe('OCR PDF operation', () => {
 			displayOptions: { show: { operation: ['ocr'] } },
 		});
 		expect(optionalFields.options?.map((field) => field.name)).toEqual([
+			'additionalLanguages',
 			'includeFileInfo',
 			'languages',
 			'output',
@@ -62,19 +63,22 @@ describe('OCR PDF operation', () => {
 			displayName: 'Languages',
 			type: 'multiOptions',
 			options: [
-				{ name: 'Chinese Simplified', value: 'ChineseSimplified' },
-				{ name: 'Chinese Traditional', value: 'ChineseTraditional' },
-				{ name: 'Dutch', value: 'Dutch' },
-				{ name: 'English', value: 'English' },
-				{ name: 'French', value: 'French' },
-				{ name: 'German', value: 'German' },
-				{ name: 'Italian', value: 'Italian' },
-				{ name: 'Japanese', value: 'Japanese' },
-				{ name: 'Korean', value: 'Korean' },
-				{ name: 'Portuguese', value: 'Portuguese' },
-				{ name: 'Spanish', value: 'Spanish' },
+				{ name: 'Chinese Simplified', value: 'chi_sim' },
+				{ name: 'Chinese Simplified (Vertical, Container)', value: 'chi_sim_vert' },
+				{ name: 'Chinese Traditional', value: 'chi_tra' },
+				{ name: 'Chinese Traditional (Vertical, Container)', value: 'chi_tra_vert' },
+				{ name: 'Dutch', value: 'nld' },
+				{ name: 'English', value: 'eng' },
+				{ name: 'French', value: 'fra' },
+				{ name: 'German', value: 'deu' },
+				{ name: 'Italian', value: 'ita' },
+				{ name: 'Japanese', value: 'jpn' },
+				{ name: 'Japanese (Vertical, Container)', value: 'jpn_vert' },
+				{ name: 'Korean', value: 'kor' },
+				{ name: 'Portuguese', value: 'por' },
+				{ name: 'Spanish', value: 'spa' },
 			],
-			default: ['English'],
+			default: ['eng'],
 			routing: {
 				send: {
 					type: 'body',
@@ -84,6 +88,18 @@ describe('OCR PDF operation', () => {
 			},
 		});
 		expect(languages?.description).toContain('reduce performance');
+	});
+
+	it('preserves legacy names while appending configured Container languages', async () => {
+		const request: IHttpRequestOptions = {
+			url: '/pdf-with-ocr-text',
+			body: { languages: 'English,jpn_vert' },
+		};
+		await getOptionalField('additionalLanguages')?.routing?.send?.preSend?.[0]?.call(
+			{ getNodeParameter: () => ' jpn_vert, dan ' } as unknown as IExecuteSingleFunctions,
+			request,
+		);
+		expect(request.body).toEqual({ languages: 'English,jpn_vert,dan' });
 	});
 
 	it('maps the optional output filename and enforces its minimum length', async () => {
