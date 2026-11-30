@@ -103,3 +103,28 @@ export function createSearchOutputNameField(description: string): INodePropertie
 		description,
 	});
 }
+
+export const searchSelectionsExample: IDataObject = {
+	matches: [
+		{
+			match_id: 'm1',
+			text: 'Project Aurora',
+			locations: [{ page: 1, rects: [{ x: 72, y: 640, width: 85.2, height: 12 }] }],
+		},
+	],
+};
+
+export function createMatchSourceField(operation: string): INodeProperties {
+	return {
+		displayName: 'Match Source',
+		name: 'matchSource',
+		type: 'options',
+		options: [
+			{ name: 'Find Text', value: 'findText' },
+			{ name: 'Search Results or Selections', value: 'selections' },
+		],
+		default: 'findText',
+		displayOptions: { show: { operation: [operation] } },
+		description: 'Choose whether to find text in this request or use previously selected regions',
+	};
+}

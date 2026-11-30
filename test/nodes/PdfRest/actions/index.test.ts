@@ -6,7 +6,7 @@ describe('pdfRest description', () => {
 		const operation = pdfRestDescription.find((field) => field.name === 'operation');
 		const options = operation?.options ?? [];
 
-		expect(options).toHaveLength(59);
+		expect(options).toHaveLength(60);
 		expect(options.map((option) => option.action)).toEqual([
 			'Analyze · Search PDF (AI)',
 			'Analyze · Summarize PDF (AI)',
@@ -48,6 +48,7 @@ describe('pdfRest description', () => {
 			'Modify · Add Tables to PDF',
 			'Modify · Add Text to PDF',
 			'Modify · Create Blank PDF',
+			'Modify · Highlight PDF Text',
 			'Modify · Merge PDFs',
 			'Modify · Set Page Boxes (Crop, Trim)',
 			'Modify · Split PDF',
@@ -73,7 +74,7 @@ describe('pdfRest description', () => {
 	it('uses exactly one Input File-default source selector for every eligible operation', () => {
 		const selectors = pdfRestDescription.filter((field) => field.name === 'inputType');
 
-		expect(selectors).toHaveLength(53);
+		expect(selectors).toHaveLength(54);
 		for (const selector of selectors) {
 			expect(selector.default).toBe('inputFile');
 		}
@@ -84,7 +85,7 @@ describe('pdfRest description', () => {
 			}
 			return counts;
 		}, {});
-		expect(Object.values(selectorCounts)).toEqual(new Array(53).fill(1));
+		expect(Object.values(selectorCounts)).toEqual(new Array(54).fill(1));
 	});
 
 	it('sorts operations alphabetically by bucketed action text', () => {
@@ -98,7 +99,7 @@ describe('pdfRest description', () => {
 		const operation = pdfRestDescription.find((field) => field.name === 'operation');
 		const options = operation?.options ?? [];
 
-		expect(options).toHaveLength(59);
+		expect(options).toHaveLength(60);
 		for (const option of options) {
 			expect(option.description, `${String(option.name)} description`).toEqual(expect.any(String));
 			expect(
@@ -158,8 +159,8 @@ describe('pdfRest description', () => {
 			(field) => field.displayOptions?.show?.operation ?? [],
 		);
 
-		expect(downloadFields).toHaveLength(52);
-		expect(operationsWithDownloads).toHaveLength(52);
+		expect(downloadFields).toHaveLength(53);
+		expect(operationsWithDownloads).toHaveLength(53);
 		expect(operationsWithDownloads).not.toEqual(
 			expect.arrayContaining([
 				'deleteResource',
