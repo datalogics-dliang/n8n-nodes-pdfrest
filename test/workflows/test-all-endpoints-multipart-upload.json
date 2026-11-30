@@ -3183,7 +3183,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : $input.item.binary?.searchResults?.data && typeof $input.item.binary.searchResults.fileName === 'string' && $input.item.binary.searchResults.fileName.length > 0 && $input.item.binary.searchResults.mimeType === 'application/json' ? {} : { error: { node: $prevNode.name, details: { name: 'OutputDownloadValidationError', message: 'Downloaded output must contain persisted file data, a filename, and the application/json MIME type', itemIndex: $itemIndex } } } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.set",
