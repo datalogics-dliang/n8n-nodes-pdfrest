@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
+// Use ephemeral ports for the editor and task runner broker to avoid local conflicts.
 async function freePort() {
 	const server = createServer();
 	return await new Promise((resolve, reject) => {
@@ -18,6 +19,7 @@ async function freePort() {
 	});
 }
 
+// Give the contributor command a clean SQLite profile for each run.
 const userFolder = await mkdtemp(join(tmpdir(), 'pdfrest-dev-startup-'));
 const logFile = join(userFolder, 'startup.log');
 const port = await freePort();
@@ -57,6 +59,7 @@ const exited = new Promise((resolve) => {
 function stop(signal) {
 	if (!child.pid) return;
 	try {
+		// Signal the npm process group so the dev launcher also receives the signal.
 		process.kill(-child.pid, signal);
 	} catch (error) {
 		if (error.code !== 'ESRCH') throw error;
@@ -70,6 +73,7 @@ async function request(path, options) {
 }
 
 try {
+	// Include the first-run npm install and database migrations in the startup deadline.
 	const deadline = Date.now() + 8 * 60_000;
 	let ready = false;
 	while (Date.now() < deadline) {
@@ -82,6 +86,7 @@ try {
 	}
 	if (!ready) throw new Error('n8n did not report readiness.');
 
+	// n8n requires an owner session to read the actual version and node registry.
 	const owner = await request('/rest/owner/setup', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
@@ -119,6 +124,8 @@ try {
 		throw new Error('n8n did not load pdfRest API Toolkit.');
 	}
 
+	// The npm wrapper exiting is only one part of shutdown. Also check the
+	// server port and the scaffold watcher's shutdown message.
 	stop('SIGTERM');
 	await Promise.race([exited, delay(15_000, undefined, { ref: false })]);
 	if (!exitResult) throw new Error('npm run dev did not exit on SIGTERM.');
@@ -139,6 +146,7 @@ try {
 	}
 	process.exitCode = 1;
 } finally {
+	// Clean up even if installation, startup, or a verification step fails.
 	stop('SIGTERM');
 	await Promise.race([exited, delay(15_000, undefined, { ref: false })]);
 	stop('SIGKILL');

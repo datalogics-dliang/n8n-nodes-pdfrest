@@ -4,6 +4,7 @@ import { mkdir, readFile, realpath } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
+// Keep the checkout's development database separate from any other n8n profile.
 const repository = await realpath(new URL('..', import.meta.url));
 const userFolder = resolve(process.env.N8N_USER_FOLDER || join(repository, 'tmp/n8n-dev'));
 const npmCli = process.env.npm_execpath;
@@ -16,6 +17,7 @@ function start(args, options = {}) {
 	const child = spawn(process.execPath, args, {
 		cwd: repository,
 		stdio: ['ignore', 'inherit', 'inherit'],
+		// On Unix, signal the whole group so npm's server subprocess is stopped too.
 		detached: useProcessGroups,
 		...options,
 	});
@@ -43,9 +45,11 @@ function stop(signal = 'SIGTERM') {
 		}
 	};
 	terminate(signal);
+	// Give n8n time to close SQLite and the scaffold watcher time to stop TypeScript.
 	setTimeout(() => terminate('SIGKILL'), 12_000).unref();
 }
 
+// Preserve the conventional exit status when a terminal or supervisor stops us.
 for (const [signal, code] of [
 	['SIGINT', 130],
 	['SIGTERM', 143],
@@ -70,6 +74,8 @@ try {
 	await mkdir(userFolder, { recursive: true, mode: 0o700 });
 	const n8nArgs = [npmCli, 'exec', '--yes', `--package=n8n@${version}`, '--', 'n8n'];
 
+	// Resolve the pinned package before launching either long-running process.
+	// This keeps npm installation failures separate from server startup failures.
 	console.log(`Preparing n8n ${version}. The first run may take a few minutes.`);
 	const installResult = await start([...n8nArgs, '--version'], { cwd: userFolder });
 	if (installResult && !stopping) {
@@ -79,11 +85,14 @@ try {
 	}
 
 	if (!stopping) {
+		// Build once so n8n can load current JS and assets as soon as the link appears.
 		const buildResult = await start([nodeCli, 'build']);
 		if (buildResult && !stopping) throw new Error(`Node build stopped with ${buildResult}.`);
 	}
 
 	if (!stopping) {
+		// The scaffold manages linking and rebuilds. Keep its terminal UI in a
+		// separate log so the n8n server's startup messages stay visible.
 		console.log(`TypeScript watcher output: ${watchLog}`);
 		const log = openSync(watchLog, 'w', 0o600);
 		const watcher = start([nodeCli, 'dev', '--external-n8n', '--custom-user-folder', userFolder], {
@@ -119,6 +128,7 @@ try {
 					N8N_DEV_RELOAD: 'true',
 				},
 			});
+			// If either process exits on its own, the finally block stops its peer.
 			const result = await Promise.race([server, requireWatcher]);
 			if (!stopping) {
 				throw new Error(
