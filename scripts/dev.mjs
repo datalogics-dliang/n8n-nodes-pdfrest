@@ -1,12 +1,13 @@
 import { spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { mkdir, readFile, realpath } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-// Keep the checkout's development database separate from any other n8n profile.
 const repository = await realpath(new URL('..', import.meta.url));
-const userFolder = resolve(process.env.N8N_USER_FOLDER || join(repository, 'tmp/n8n-dev'));
+// Use the scaffold's existing profile so saved workflows remain available.
+const userFolder = resolve(process.env.N8N_USER_FOLDER || join(homedir(), '.n8n-node-cli'));
 const npmCli = process.env.npm_execpath;
 const nodeCli = join(repository, 'node_modules/@n8n/node-cli/bin/n8n-node.mjs');
 const processes = new Set();
