@@ -142,6 +142,12 @@ completion. Request-ID responses are returned unchanged; use **Poll for an Async
 Request Result**, then **Retrieve Resource or Its URL by ID** to download an
 asynchronous output file.
 
+Container deployments support the same polling workflow starting with
+pdfRest API Toolkit Container 2.58.0. Use the same self-hosted credential for
+submission, polling, and retrieval. Polling does not extend the configured
+retention period. Replicas must share the output volume or route all three
+calls to the same Container instance.
+
 ## Node.js Compatibility
 
 - Primary tested n8n version: 2.34.5

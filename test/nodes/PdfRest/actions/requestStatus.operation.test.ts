@@ -1,5 +1,7 @@
 import type { IExecuteSingleFunctions, IHttpRequestOptions } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
+import { PdfRestApi } from '../../../../credentials/PdfRestApi.credentials';
+import { createResponseTypeField } from '../../../../nodes/PdfRest/helpers/headers';
 import {
 	requestStatusDescription,
 	requestStatusOperation,
@@ -73,6 +75,44 @@ describe('Get Request Status operation', () => {
 			request,
 		);
 		expect(request.headers).toEqual({ 'Include-File-Info': false });
+	});
+
+	it('uses the Container URL and public polling contract without a Cloud key', async () => {
+		const credential = new PdfRestApi();
+		const deployment = {
+			baseUrl: 'custom',
+			customBaseUrl: 'https://container.example/',
+			apiKey: 'unused',
+		};
+		const pollingRequest = requestStatusOperation.routing!.request!;
+		const requestId = '0950b9bd-f046-4d3f-8ea3-d2894f1ae839';
+		const responseType = createResponseTypeField('compress');
+		const submit: IHttpRequestOptions = {
+			method: 'POST',
+			url: deployment.customBaseUrl + '/compressed-pdf',
+		};
+		await responseType.routing!.send!.preSend![0].call(
+			{ getNodeParameter: () => 'requestId' } as unknown as IExecuteSingleFunctions,
+			submit,
+		);
+		const start = await credential.authenticate(deployment, submit);
+		const poll = await credential.authenticate(deployment, {
+			method: pollingRequest.method,
+			url:
+				deployment.customBaseUrl +
+				pollingRequest.url!.replace(/^=/, '').replace('{{$parameter.requestId}}', requestId),
+		});
+		expect(start).toMatchObject({
+			method: 'POST',
+			url: 'https://container.example/compressed-pdf',
+			headers: { 'Response-Type': 'requestId' },
+		});
+		expect(poll).toMatchObject({
+			method: 'GET',
+			url: 'https://container.example/request-status/' + requestId,
+		});
+		expect(start.headers).not.toHaveProperty('Api-Key');
+		expect(poll.headers).not.toHaveProperty('Api-Key');
 	});
 
 	it('exposes no body, content type, Response Type, or binary-file input', () => {
