@@ -74,6 +74,7 @@ import { zipDescription, zipOperation } from './zip.operation';
 import { searchPdfDescription, searchPdfOperation } from './searchPdf.operation';
 import { aiSearchPdfDescription, aiSearchPdfOperation } from './aiSearchPdf.operation';
 import { highlightPdfDescription, highlightPdfOperation } from './highlightPdf.operation';
+import { replacePdfTextDescription, replacePdfTextOperation } from './replacePdfText.operation';
 import { createPdfRestRequestLogger } from '../helpers/requestLogger';
 import { createPdfRestRequestSanitizer } from '../helpers/requestSanitizer';
 import { createInputSourceFields } from '../helpers/inputSource';
@@ -129,6 +130,7 @@ const operationOptions = [
 	redactionApplyOperation,
 	redactionPreviewOperation,
 	requestStatusOperation,
+	replacePdfTextOperation,
 	highlightPdfOperation,
 	aiSearchPdfOperation,
 	searchPdfOperation,
@@ -291,6 +293,7 @@ const basePdfRestDescription: INodeProperties[] = [
 	...flattenLayersDescription,
 	...flattenTransparenciesDescription,
 	...requestStatusDescription,
+	...replacePdfTextDescription,
 	...highlightPdfDescription,
 	...aiSearchPdfDescription,
 	...searchPdfDescription,

@@ -1,0 +1,69 @@
+import type { INodeProperties } from 'n8n-workflow';
+import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
+import {
+	createMatchSourceField,
+	createSearchJsonField,
+	createSearchModifyOptions,
+	createSearchOutputNameField,
+	createSearchPagesField,
+} from '../helpers/searchModify';
+
+const operation = 'replacePdfText';
+
+export const replacePdfTextOperation = createResourceIdOperation({
+	name: 'Replace PDF Text',
+	value: operation,
+	action: 'Modify · Replace PDF Text',
+	description: 'Replace text in a PDF using search rules or previously selected matches',
+	path: '/pdf-with-replaced-text',
+});
+
+export const replacePdfTextDescription: INodeProperties[] = [
+	createResourceIdField(operation),
+	createMatchSourceField(operation),
+	createSearchJsonField({
+		displayName: 'Replacements',
+		name: 'replacements',
+		example: [
+			{
+				search: { type: 'literal', value: 'Project Aurora' },
+				replacement: 'Project Borealis',
+				layout_mode: 'reflow',
+			},
+		],
+		description: 'Find-and-replace rules with optional page ranges and layout modes',
+		show: { operation: [operation], matchSource: ['findText'] },
+		validate: (value, body) => {
+			if (
+				typeof body.pages === 'string' &&
+				body.pages.trim() &&
+				Array.isArray(value) &&
+				value.some((rule) => rule?.pages !== undefined)
+			) {
+				return 'Specify Pages for the request or in the replacement rules, but not both.';
+			}
+			return undefined;
+		},
+	}),
+	createSearchJsonField({
+		displayName: 'Selections',
+		name: 'selections',
+		example: {
+			matches: [
+				{
+					match_id: 'm1',
+					text: 'Project Aurora',
+					locations: [{ page: 1, rects: [{ x: 72, y: 640, width: 85.2, height: 12 }] }],
+					replacement: 'Project Borealis',
+				},
+			],
+		},
+		description:
+			'Unmasked search results with replacement text added to each retained match. Use an empty string to remove text.',
+		show: { operation: [operation], matchSource: ['selections'] },
+	}),
+	createSearchModifyOptions(operation, [
+		createSearchOutputNameField('The name of the modified PDF without an extension'),
+		{ ...createSearchPagesField(), displayOptions: { show: { '/matchSource': ['findText'] } } },
+	]),
+];
