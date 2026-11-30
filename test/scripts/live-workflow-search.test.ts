@@ -27,6 +27,7 @@ function verifySearchBranches(
 	source: string,
 	root: string,
 	parameters: Record<string, string>,
+	replacementLayout: 'reflow' | 'shrink_to_fit',
 ) {
 	const node = (name: string) => workflow.nodes.find((entry) => entry.name === name);
 	const edge = (target: string, index = 0) => ({ node: target, type: 'main', index });
@@ -38,6 +39,15 @@ function verifySearchBranches(
 			parameters: { operation, ...parameters },
 		});
 		expect(workflow.connections[source].main[0]).toContainEqual(edge(name));
+		const search = { type: 'literal', value: 'minutes' };
+		if (operation === 'searchPdf' || operation === 'highlightPdf') {
+			expect(JSON.parse(String(node(name)?.parameters.searches))).toEqual([search]);
+		}
+		if (operation === 'replacePdfText') {
+			expect(JSON.parse(String(node(name)?.parameters.replacements))).toEqual([
+				{ search, replacement: 'time', layout_mode: replacementLayout },
+			]);
+		}
 		expect(workflow.connections[name].main).toEqual([[edge(result)], [edge(result)]]);
 		expect(node(result)?.parameters.jsonOutput).toContain('$prevNode.name');
 		expect(workflow.connections[result].main).toEqual([[edge(merge, index)]]);
@@ -52,10 +62,16 @@ function verifySearchBranches(
 
 describe('Search and modification live workflows', () => {
 	it('uses the existing uploaded resource ID and reports all outcomes', () => {
-		verifySearchBranches(jsonWorkflow, 'pdfRest', 'Merge All Results', {
-			inputType: 'resourceId',
-			resourceId: '={{ $json.files[0].id }}',
-		});
+		verifySearchBranches(
+			jsonWorkflow,
+			'pdfRest',
+			'Merge All Results',
+			{
+				inputType: 'resourceId',
+				resourceId: '={{ $json.files[0].id }}',
+			},
+			'shrink_to_fit',
+		);
 	});
 	it('completes every search branch if the shared upload fails', () => {
 		for (const [index, [name]] of cases.entries()) {
@@ -79,6 +95,7 @@ describe('Search and modification live workflows', () => {
 				inputType: 'inputFile',
 				inputFileDataFieldName: 'data',
 			},
+			'reflow',
 		);
 		const read = multipartWorkflow.nodes.find(({ name }) => name === 'Read/Write Files from Disk');
 		expect(read?.parameters.fileSelector).toBe('test/fixtures/01-sample-pdf.pdf');

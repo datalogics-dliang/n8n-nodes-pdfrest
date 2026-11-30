@@ -3462,7 +3462,7 @@
         "operation": "searchPdf",
         "inputType": "resourceId",
         "resourceId": "={{ $json.files[0].id }}",
-        "searches": "[{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"}]",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
         "options": {
           "includeFileInfo": false,
           "pages": "1"
@@ -3551,7 +3551,7 @@
         "inputType": "resourceId",
         "resourceId": "={{ $json.files[0].id }}",
         "matchSource": "findText",
-        "searches": "[{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"}]",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
         "options": {
           "includeFileInfo": false,
           "pages": "1"
@@ -3596,7 +3596,7 @@
         "inputType": "resourceId",
         "resourceId": "={{ $json.files[0].id }}",
         "matchSource": "findText",
-        "replacements": "[{\"search\":{\"type\":\"regex\",\"value\":\"\\\\b(?:PDFObject|Bellweather)\\\\b\"},\"replacement\":\"\",\"layout_mode\":\"shrink_to_fit\"}]",
+        "replacements": "[{\"search\":{\"type\":\"literal\",\"value\":\"minutes\"},\"replacement\":\"time\",\"layout_mode\":\"shrink_to_fit\"}]",
         "options": {
           "includeFileInfo": false,
           "pages": "1"
