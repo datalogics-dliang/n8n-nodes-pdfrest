@@ -27,11 +27,17 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   as specified and use a description or hint for essential instructions.
 - For every new JSON field, follow schema references to its OpenAPI example
   and use that exact value as the field's initial default when the user selects
-  it. Link to the official documentation for that specific field: use a hint
-  on a JSON field inside Optional Fields so the link appears directly below
-  its input, or a notice next to a required JSON field. Test the default and
-  documentation placement. If the specification has no example or field
-  documentation, report the gap instead of inventing a value or link.
+  it. Format the default as multiline JSON with two-space indentation, such
+  as `JSON.stringify(example, null, 2)`, and preserve the example's values.
+  If the specification has no example, report the gap.
+- Add a documentation notice immediately after each new required JSON field
+  and give it the same visibility conditions as the field. For a JSON field
+  inside Optional Fields, put the link in the field's hint. Link to verified
+  field documentation when available, or to the official tool page covering
+  that parameter. Test the default formatting and link placement. In the
+  handoff, list each added or changed link by tool, field, and destination
+  for a human to review. Flag links that use the tool page or fields for
+  which no applicable documentation was found.
 - Commit each new endpoint or independently reviewable behavior as a separate, human-understandable change with its tests. Group tightly coupled fields when splitting would leave an incoherent intermediate state. Before every commit, inspect the staged file list and staged diff and follow the repository's commit-message rules.
 - Run build, lint, and unit/API-contract tests. Keep quota-consuming live API checks separate from static validation. Report any live checks that could not be run.
 - After all identified API discrepancies are implemented, update root `.pdfrest-openapi-version` to the fetched `info.version` and commit the changed review baseline. If an API discrepancy remains unimplemented, leave the marker unchanged and report the blocker. A deferred CI test branch alone does not block the version update; describe that coverage gap explicitly.
