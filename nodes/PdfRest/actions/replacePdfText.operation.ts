@@ -27,18 +27,24 @@ function applyReplacementDefaults(
 		throw new NodeOperationError(this.getNode(), 'Selections must contain a matches array.');
 	}
 
-	// An added but blank optional field is an explicit deletion. An omitted field is null.
-	const replacementText = this.getNodeParameter('options.replacementText', null);
+	const replacementText = this.getNodeParameter('replacementText', '');
+	// Keep the original value, including an empty deletion, in workflows saved with the optional field.
+	let replacementDefault = replacementText;
+	if (replacementText === '') {
+		replacementDefault = this.getNodeParameter('options.replacementText', null);
+	} else if (replacementText === '""') {
+		replacementDefault = '';
+	}
 	const layoutMode = this.getNodeParameter('options.layoutMode', '');
 	const matches = selections.matches.map((match, index) => {
 		if (match === null || typeof match !== 'object' || Array.isArray(match)) {
 			throw new NodeOperationError(this.getNode(), `Match ${index + 1} must be an object.`);
 		}
-		const replacement = match.replacement === undefined ? replacementText : match.replacement;
+		const replacement = match.replacement === undefined ? replacementDefault : match.replacement;
 		if (typeof replacement !== 'string') {
 			throw new NodeOperationError(
 				this.getNode(),
-				`Match ${index + 1} needs replacement text. Add Replacement Text or set replacement on the match.`,
+				`Match ${index + 1} needs replacement text. Enter Replacement Text or set replacement on the match.`,
 			);
 		}
 
@@ -81,13 +87,10 @@ const selectedMatchOptions: INodeProperties[] = [
 		],
 	},
 	{
-		displayName: 'Replacement Text',
+		displayName: 'Legacy Replacement Text',
 		name: 'replacementText',
-		type: 'string',
+		type: 'hidden',
 		default: '',
-		placeholder: 'e.g. Updated project name',
-		description: 'The text to use for every match that has no replacement of its own',
-		hint: 'Use this text for every match without its own replacement. Add this field and leave it blank to remove the matched text.',
 		displayOptions: { show: { '/matchSource': ['selections'] } },
 	},
 ];
@@ -135,12 +138,22 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		description:
 			'Unmasked matches from the same PDF, with optional replacement text and layout for each match',
 		formatNotice: (documentationLink) =>
-			`Connect Search PDF or AI Search PDF and use the same PDF you searched. Add Replacement Text to use the same text for every match without its own replacement. To override replacement or layout_mode per match, copy the matches list into Selections and edit it, or use Split Out, Edit Fields, and Aggregate to pass back one array. ${documentationLink}`,
+			`Connect Search PDF or AI Search PDF and use the same PDF you searched. Enter Replacement Text to use the same text for every match without its own replacement. To override replacement or layout_mode per match, copy the matches list into Selections and edit it, or use Split Out, Edit Fields, and Aggregate to pass back one array. ${documentationLink}`,
 		documentationUrl:
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text/',
 		show: { operation: [operation], matchSource: ['selections'] },
 		transform: applyReplacementDefaults,
 	}),
+	{
+		displayName: 'Replacement Text',
+		name: 'replacementText',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. Updated project name',
+		description: 'The text to use for every match that has no replacement of its own',
+		hint: 'Leave blank to use the replacements from Selections. Enter text to use it for any match without its own replacement. Enter two double quotes ("") to remove the matched text wherever a match has no replacement.',
+		displayOptions: { show: { operation: [operation], matchSource: ['selections'] } },
+	},
 	createSearchModifyOptions(operation, [
 		...selectedMatchOptions,
 		createSearchOutputNameField(

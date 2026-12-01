@@ -38,8 +38,18 @@ describe('Replace PDF Text operation', () => {
 		expect(field('selections')?.default).toBe('={{ $json.matches }}');
 	});
 
-	it('keeps added blank replacement text distinct from an omitted field', () => {
+	it('shows replacement text and its hint in selections mode', () => {
+		expect(field('replacementText')).toMatchObject({
+			type: 'string',
+			default: '',
+			displayOptions: { show: { operation: ['replacePdfText'], matchSource: ['selections'] } },
+			hint: expect.stringContaining('Enter two double quotes ("")'),
+		});
+	});
+
+	it('retains the legacy option in saved selections', () => {
 		const options = field('options')!.options as INodeProperties[];
+		expect(options.find(({ name }) => name === 'replacementText')?.type).toBe('hidden');
 		const parameters = (values: Record<string, string>, matchSource: string) =>
 			NodeHelpers.getNodeParameters(options, values, false, false, null, null, {
 				parentType: 'collection',
@@ -104,7 +114,7 @@ describe('Replace PDF Text operation', () => {
 			};
 			expect(
 				await prepareSelections(selections, {
-					'options.replacementText': 'Approved',
+					replacementText: 'Approved',
 					'options.layoutMode': 'shrink_to_fit',
 				}),
 			).toEqual({ selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected });
@@ -117,17 +127,35 @@ describe('Replace PDF Text operation', () => {
 			});
 		});
 
-		it('sends a blank outer replacement as an explicit deletion', async () => {
+		it('converts two double quotes in Replacement Text to an explicit deletion', async () => {
+			const expected = { matches: [{ ...match, replacement: '' }] };
+			expect(await prepareSelections([match], { replacementText: '""' })).toEqual({
+				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
+			});
+		});
+
+		it('continues using the original replacement from a saved optional field', async () => {
 			const expected = { matches: [{ ...match, replacement: '' }] };
 			expect(await prepareSelections([match], { 'options.replacementText': '' })).toEqual({
 				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
 			});
 		});
 
-		it('reports which match needs text if neither replacement is supplied', async () => {
-			await expect(prepareSelections([{ ...match, replacement: 'First' }, match])).rejects.toThrow(
-				'Match 2 needs replacement text',
-			);
+		it('uses per-match replacements when Replacement Text is blank', async () => {
+			const matches = [
+				{ ...match, replacement: 'First' },
+				{ ...match, replacement: '""' },
+			];
+			const expected = { matches };
+			expect(await prepareSelections(matches, { replacementText: '' })).toEqual({
+				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
+			});
+		});
+
+		it('reports the first missing replacement when Replacement Text is blank', async () => {
+			await expect(
+				prepareSelections([{ ...match, replacement: 'First' }, match], { replacementText: '' }),
+			).rejects.toThrow('Match 2 needs replacement text');
 		});
 	});
 });
