@@ -69,7 +69,7 @@ export function createSearchJsonFields({
 	};
 
 	const displayOptions = { show };
-	const documentationLink = `${displayName} documentation: <a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`;
+	const documentationLink = `<a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`;
 	return [
 		{
 			displayName,
@@ -82,7 +82,9 @@ export function createSearchJsonFields({
 			routing: { send: { type: 'body', property: name, preSend: [prepare] } },
 		},
 		{
-			displayName: noticeNote ? `${documentationLink}<br>${noticeNote}` : documentationLink,
+			displayName: noticeNote
+				? `${noticeNote} ${documentationLink}`
+				: `${displayName} documentation: ${documentationLink}`,
 			name: `${name}Notice`,
 			type: 'notice',
 			default: '',
@@ -92,7 +94,7 @@ export function createSearchJsonFields({
 }
 
 export function createSearchSelectionFields({
-	noticeNote = 'Use the same PDF and set Selections to <code>{{ $json.matches }}</code> from Search PDF or AI Search PDF.',
+	noticeNote = 'Use matches from Search PDF or AI Search PDF. In Expression mode, enter {{ $json.matches }} and use the same PDF you searched.',
 	...field
 }: Omit<StructuredField, 'displayName' | 'name' | 'wrapArrayAs'>): INodeProperties[] {
 	return createSearchJsonFields({

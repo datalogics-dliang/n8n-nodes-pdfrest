@@ -63,7 +63,7 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		description:
 			'Unmasked search results with replacement text added to each retained match. Use an empty string to remove text.',
 		noticeNote:
-			'Use matches from Search PDF or AI Search PDF with the same PDF. Add a <code>replacement</code> string to each match, for example <code>{{ $json.matches.map(match => ({ ...match, replacement: "new text" })) }}</code>.',
+			'Use matches from Search PDF or AI Search PDF with the same PDF. In Expression mode, add replacement text to each match with {{ $json.matches.map(match => ({ ...match, replacement: "new text" })) }}.',
 		documentationUrl:
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text/',
 		show: { operation: [operation], matchSource: ['selections'] },

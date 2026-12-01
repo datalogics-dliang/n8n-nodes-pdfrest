@@ -171,16 +171,15 @@ describe('JSON documentation notices', () => {
 			type: 'notice',
 			displayOptions: field.displayOptions,
 		});
-		expect(notice.displayName).toContain(
-			`${field.displayName} documentation: <a href="${url}" target="_blank">Learn how to build the object</a>`,
-		);
+		const link = `<a href="${url}" target="_blank">Learn how to build the object</a>`;
 		if (name === 'selections') {
-			expect(notice.displayName).toContain('Search PDF or AI Search PDF');
+			expect(notice.displayName).toMatch(/^Use matches from Search PDF or AI Search PDF/);
+			expect(notice.displayName.endsWith(`. ${link}`)).toBe(true);
 			expect(notice.displayName).toContain(
-				tool === 'Replace PDF Text'
-					? 'replacement: "new text"'
-					: '<code>{{ $json.matches }}</code>',
+				tool === 'Replace PDF Text' ? 'replacement: "new text"' : '{{ $json.matches }}',
 			);
+		} else {
+			expect(notice.displayName).toBe(`${field.displayName} documentation: ${link}`);
 		}
 	});
 
