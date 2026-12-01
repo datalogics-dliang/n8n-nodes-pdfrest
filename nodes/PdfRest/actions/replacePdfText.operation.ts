@@ -174,7 +174,11 @@ export const replacePdfTextDescription: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'If you need to customize Replacement Text or Layout Mode per match:<ul><li>Copy the matches list directly into Selections and add "replacement" and/or "layout_mode" per match, or</li><li>Use Split Out, Edit Fields, and Aggregate nodes to pass back one array into Selections.</li></ul>',
+			'To customize Replacement Text or Layout Mode for individual matches, choose one of these approaches.' +
+			'<ul>' +
+			'<li>Edit the matches directly. Copy the “matches” list from Search PDF or AI Search PDF into Selections. Add “replacement”, “layout_mode”, or both to the matches you want to customize.</li>' +
+			'<li>Build the list in n8n. Use a Split Out node to split “matches” into items and an Edit Fields node to set “replacement”, “layout_mode”, or both. Use an Aggregate node to combine the items into one list for Selections.</li>' +
+			'</ul>',
 		name: 'selectionOverridesNotice',
 		type: 'notice',
 		default: '',

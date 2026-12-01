@@ -67,10 +67,11 @@ describe('Replace PDF Text operation', () => {
 		});
 		expect(field('selectionOverridesNotice')).toMatchObject({
 			type: 'notice',
-			displayName: expect.stringContaining(
-				'<ul><li>Copy the matches list directly into Selections and add "replacement" and/or "layout_mode" per match, or</li><li>Use Split Out, Edit Fields, and Aggregate nodes to pass back one array into Selections.</li></ul>',
-			),
+			displayName: expect.stringContaining('<ul><li>Edit the matches directly.'),
 		});
+		expect(field('selectionOverridesNotice')?.displayName).toContain(
+			'</li><li>Build the list in n8n.',
+		);
 		expect(field('layoutMode')).toMatchObject({
 			type: 'options',
 			default: 'reflow',
