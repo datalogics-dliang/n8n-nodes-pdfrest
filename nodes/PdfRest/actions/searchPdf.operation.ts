@@ -66,5 +66,5 @@ export const searchPdfDescription = createPdfSearchDescription(
 	'searchPdf',
 	[{ type: 'literal', value: 'Project Aurora' }],
 	'Search definitions with a literal, regex, or preset type, a value, and optional content scope',
-	'https://pdfrest.com/apitools/search-pdf/',
+	'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/search-pdf/POST/search-results.body.searches/',
 );

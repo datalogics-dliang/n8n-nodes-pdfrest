@@ -15,8 +15,6 @@ import {
 	searchSelectionsExample,
 } from '../helpers/searchModify';
 
-const documentationUrl = 'https://pdfrest.com/apitools/redact-pdf-api/';
-
 const redactionsExample = JSON.stringify(
 	[
 		{ type: 'preset', value: 'email' },
@@ -191,7 +189,8 @@ export const redactionPreviewDescription: INodeProperties[] = [
 		name: 'selections',
 		example: searchSelectionsExample,
 		description: 'An array of matches from Search PDF or an object with a matches array',
-		documentationUrl,
+		documentationUrl:
+			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview/',
 		show: { operation: ['redactionPreview'], matchSource: ['selections'] },
 		wrapArrayAs: 'matches',
 	}),
@@ -221,7 +220,7 @@ export const redactionPreviewDescription: INodeProperties[] = [
 				default: JSON.stringify(paddingExample, null, 2),
 				description:
 					'Extra space around each redaction box in PDF points, where 72 points equal one inch',
-				hint: `Use top, right, bottom, or left to expand a box. Check the preview before applying redactions. <a href="${documentationUrl}" target="_blank">View examples and parameters</a>.`,
+				hint: 'Use top, right, bottom, or left to expand a box. Check the preview before applying redactions. <a href="https://pdfrest.com/apitools/redact-pdf-api/" target="_blank">View examples and parameters</a>.',
 				routing: {
 					send: { type: 'body', property: 'redaction_padding', preSend: [prepareRedactionPadding] },
 				},

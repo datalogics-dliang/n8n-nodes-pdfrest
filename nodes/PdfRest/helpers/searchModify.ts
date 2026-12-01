@@ -79,7 +79,7 @@ export function createSearchJsonFields({
 			routing: { send: { type: 'body', property: name, preSend: [prepare] } },
 		},
 		{
-			displayName: `${displayName} documentation: <a href="${documentationUrl}" target="_blank">View examples and parameters</a>`,
+			displayName: `${displayName} documentation: <a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`,
 			name: `${name}Notice`,
 			type: 'notice',
 			default: '',

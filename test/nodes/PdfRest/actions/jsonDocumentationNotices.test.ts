@@ -114,38 +114,64 @@ describe('JSON documentation notices', () => {
 	);
 
 	it.each([
-		['Search PDF', searchPdfDescription, ['searches'], 'search-pdf'],
-		['AI Search PDF', aiSearchPdfDescription, ['searches'], 'ai-search-pdf'],
-		['Highlight PDF Text', highlightPdfDescription, ['searches', 'selections'], 'highlight-pdf'],
+		[
+			'Search PDF',
+			'searches',
+			searchPdfDescription,
+			'search-pdf/POST/search-results.body.searches/',
+		],
+		[
+			'AI Search PDF',
+			'searches',
+			aiSearchPdfDescription,
+			'ai-search-pdf/POST/ai-search-results.body.searches/',
+		],
+		[
+			'Highlight PDF Text',
+			'searches',
+			highlightPdfDescription,
+			'highlight-pdf/POST/pdf-with-highlighted-text.body.searches/',
+		],
+		[
+			'Highlight PDF Text',
+			'selections',
+			highlightPdfDescription,
+			'highlight-pdf/POST/pdf-with-highlighted-text/',
+		],
 		[
 			'Replace PDF Text',
+			'replacements',
 			replacePdfTextDescription,
-			['replacements', 'selections'],
-			'replace-pdf-text',
+			'replace-pdf-text/POST/pdf-with-replaced-text.body.replacements/',
 		],
-		['Redaction Preview', redactionPreviewDescription, ['selections'], 'redact-pdf-api'],
-	] as const)(
-		'links %s JSON fields beside their formatted defaults',
-		(_tool, description, names, slug) => {
-			for (const name of names) {
-				const index = description.findIndex((field) => field.name === name);
-				expect(index).toBeGreaterThanOrEqual(0);
-				const field = description[index];
-				const example = field.default as string;
-				expect(field.type).toBe('json');
-				expect(example).toContain('\n  ');
-				expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
-				expect(description[index + 1]).toMatchObject({
-					name: `${name}Notice`,
-					type: 'notice',
-					displayOptions: field.displayOptions,
-				});
-				expect(description[index + 1].displayName).toContain(
-					`href="https://pdfrest.com/apitools/${slug}/"`,
-				);
-			}
-		},
-	);
+		[
+			'Replace PDF Text',
+			'selections',
+			replacePdfTextDescription,
+			'replace-pdf-text/POST/pdf-with-replaced-text/',
+		],
+		[
+			'Redaction Preview',
+			'selections',
+			redactionPreviewDescription,
+			'redact-pdf/POST/pdf-with-redacted-text-preview/',
+		],
+	] as const)('links %s %s beside its formatted default', (_tool, name, description, path) => {
+		const index = description.findIndex((field) => field.name === name);
+		expect(index).toBeGreaterThanOrEqual(0);
+		const field = description[index];
+		const example = field.default as string;
+		const url = `https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/${path}`;
+		expect(field.type).toBe('json');
+		expect(example).toContain('\n  ');
+		expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
+		expect(description[index + 1]).toMatchObject({
+			displayName: `${field.displayName} documentation: <a href="${url}" target="_blank">Learn how to build the object</a>`,
+			name: `${name}Notice`,
+			type: 'notice',
+			displayOptions: field.displayOptions,
+		});
+	});
 
 	it('links to redaction padding documentation from the optional field hint', () => {
 		const options = redactionPreviewDescription.find(({ name }) => name === 'options')?.options;

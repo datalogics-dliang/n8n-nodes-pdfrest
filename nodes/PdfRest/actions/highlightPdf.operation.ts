@@ -12,7 +12,6 @@ import {
 } from '../helpers/searchModify';
 
 const operation = 'highlightPdf';
-const documentationUrl = 'https://pdfrest.com/apitools/highlight-pdf/';
 
 export const highlightPdfOperation = createResourceIdOperation({
 	name: 'Highlight PDF Text',
@@ -95,7 +94,8 @@ export const highlightPdfDescription: INodeProperties[] = [
 		example: [{ type: 'literal', value: 'Project Aurora' }],
 		description:
 			'Search definitions with a literal, regex, or preset type, a value, and optional content scope',
-		documentationUrl,
+		documentationUrl:
+			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/highlight-pdf/POST/pdf-with-highlighted-text.body.searches/',
 		show: { operation: [operation], matchSource: ['findText'] },
 	}),
 	...createSearchJsonFields({
@@ -103,7 +103,8 @@ export const highlightPdfDescription: INodeProperties[] = [
 		name: 'selections',
 		example: searchSelectionsExample,
 		description: 'Search results containing the matches to highlight in the original PDF',
-		documentationUrl,
+		documentationUrl:
+			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/highlight-pdf/POST/pdf-with-highlighted-text/',
 		show: { operation: [operation], matchSource: ['selections'] },
 	}),
 	createSearchModifyOptions(operation, [

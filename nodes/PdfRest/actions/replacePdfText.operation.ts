@@ -10,7 +10,6 @@ import {
 } from '../helpers/searchModify';
 
 const operation = 'replacePdfText';
-const documentationUrl = 'https://pdfrest.com/apitools/replace-pdf-text/';
 
 export const replacePdfTextOperation = createResourceIdOperation({
 	name: 'Replace PDF Text',
@@ -34,7 +33,8 @@ export const replacePdfTextDescription: INodeProperties[] = [
 			},
 		],
 		description: 'Find-and-replace rules with optional page ranges and layout modes',
-		documentationUrl,
+		documentationUrl:
+			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text.body.replacements/',
 		show: { operation: [operation], matchSource: ['findText'] },
 		validate: (value, body) => {
 			if (
@@ -63,7 +63,8 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		},
 		description:
 			'Unmasked search results with replacement text added to each retained match. Use an empty string to remove text.',
-		documentationUrl,
+		documentationUrl:
+			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text/',
 		show: { operation: [operation], matchSource: ['selections'] },
 	}),
 	createSearchModifyOptions(operation, [
