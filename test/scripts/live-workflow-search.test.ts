@@ -13,11 +13,13 @@ type Workflow = {
 	connections: Record<string, { main: Array<Array<{ node: string; index: number }>> }>;
 };
 
+const replaceUsingRules = 'Replace PDF Text Using Search Rules';
 const cases = [
 	['Search PDF', 'searchPdf', '/search-results'],
 	['AI Search PDF', 'aiSearchPdf', '/ai-search-results'],
 	['Highlight PDF Text', 'highlightPdf', '/pdf-with-highlighted-text'],
 	['Replace PDF Text', 'replacePdfText', '/pdf-with-replaced-text'],
+	[replaceUsingRules, 'replacePdfText', '/pdf-with-replaced-text'],
 ] as const;
 const jsonCases = cases.filter(([, operation]) => operation !== 'aiSearchPdf');
 
@@ -39,26 +41,36 @@ function verifySearchBranches(
 	expect(node(merge)?.parameters.numberInputs).toBe(workflowCases.length);
 	for (const [index, [name, operation, path]] of workflowCases.entries()) {
 		const result = `Record ${name} Result`;
-		const isReplacement = operation === 'replacePdfText';
+		const usesReplacementMatches = name === 'Replace PDF Text';
 		expect(node(name)).toMatchObject({
 			onError: 'continueErrorOutput',
 			parameters: {
 				...parameters,
 				operation,
-				...(isReplacement && parameters.inputType === 'resourceId'
+				...(usesReplacementMatches && parameters.inputType === 'resourceId'
 					? { resourceId: "={{ $('pdfRest').first().json.files[0].id }}" }
 					: {}),
 			},
 		});
 		const branchSource = operation === 'aiSearchPdf' ? readSwornDeclaration : source;
 		expect(workflow.connections[branchSource].main[0]).toContainEqual(
-			edge(isReplacement ? findReplacementMatches : name),
+			edge(usesReplacementMatches ? findReplacementMatches : name),
 		);
 		const search = { type: 'literal', value: 'minutes' };
 		if (operation === 'searchPdf' || operation === 'highlightPdf') {
 			expect(JSON.parse(String(node(name)?.parameters.searches))).toEqual([search]);
 		}
-		if (isReplacement) {
+		if (name === replaceUsingRules) {
+			expect(node(name)?.parameters).toMatchObject({
+				matchSource: 'findText',
+				options: { pages: '1' },
+			});
+			expect(JSON.parse(String(node(name)?.parameters.replacements))).toEqual([
+				{ search, replacement: 'time', layout_mode: replacementLayout },
+			]);
+			expect(node(name)?.parameters).not.toHaveProperty('selections');
+		}
+		if (usesReplacementMatches) {
 			expect(node(name)?.parameters).toMatchObject({
 				matchSource: 'selections',
 				replacementText: 'time',

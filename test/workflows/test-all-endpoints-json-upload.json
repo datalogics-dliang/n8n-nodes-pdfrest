@@ -3623,7 +3623,52 @@
     },
     {
       "parameters": {
-        "numberInputs": 3
+        "operation": "replacePdfText",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "matchSource": "findText",
+        "replacements": "[{\"search\":{\"type\":\"literal\",\"value\":\"minutes\"},\"replacement\":\"time\",\"layout_mode\":\"shrink_to_fit\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        432,
+        12336
+      ],
+      "id": "4fdaa3b9-c05c-43a1-91b3-5354b061662d",
+      "name": "Replace PDF Text Using Search Rules",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        12336
+      ],
+      "id": "6330e0b7-4ca8-49dc-b70e-3c9cc366f3b6",
+      "name": "Record Replace PDF Text Using Search Rules Result"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -3678,6 +3723,21 @@
       ],
       "id": "82164a9b-40ae-4300-a521-54d0be028bb6",
       "name": "Record Replace PDF Text Skipped After Shared Upload Failure"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { skipped: { node: \"Replace PDF Text Using Search Rules\", blockedBy: $prevNode.name } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        12464
+      ],
+      "id": "44305029-723e-45e0-a6af-7f2a24234096",
+      "name": "Record Replace PDF Text Using Search Rules Skipped After Shared Upload Failure"
     }
   ],
   "connections": {
@@ -6132,6 +6192,11 @@
             "node": "Find Matches for Replacement",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Replace PDF Text Using Search Rules",
+            "type": "main",
+            "index": 0
           }
         ],
         [
@@ -6327,6 +6392,11 @@
           },
           {
             "node": "Record Replace PDF Text Skipped After Shared Upload Failure",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Record Replace PDF Text Using Search Rules Skipped After Shared Upload Failure",
             "type": "main",
             "index": 0
           }
@@ -6567,6 +6637,35 @@
         ]
       ]
     },
+    "Replace PDF Text Using Search Rules": {
+      "main": [
+        [
+          {
+            "node": "Record Replace PDF Text Using Search Rules Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Replace PDF Text Using Search Rules Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Replace PDF Text Using Search Rules Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
     "Merge Search and Modification Results": {
       "main": [
         [
@@ -6607,6 +6706,17 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 2
+          }
+        ]
+      ]
+    },
+    "Record Replace PDF Text Using Search Rules Skipped After Shared Upload Failure": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 3
           }
         ]
       ]

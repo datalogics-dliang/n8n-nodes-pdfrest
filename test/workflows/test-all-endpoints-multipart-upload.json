@@ -3391,7 +3391,52 @@
     },
     {
       "parameters": {
-        "numberInputs": 4
+        "operation": "replacePdfText",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "findText",
+        "replacements": "[{\"search\":{\"type\":\"literal\",\"value\":\"minutes\"},\"replacement\":\"time\",\"layout_mode\":\"reflow\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        14784
+      ],
+      "id": "012da427-bdeb-47eb-b08a-3fa7ded4b337",
+      "name": "Replace PDF Text Using Search Rules",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -192,
+        14784
+      ],
+      "id": "270135db-42f3-4456-84f0-75f46dc807b2",
+      "name": "Record Replace PDF Text Using Search Rules Result"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -3743,6 +3788,11 @@
           },
           {
             "node": "Find Matches for Replacement",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Replace PDF Text Using Search Rules",
             "type": "main",
             "index": 0
           }
@@ -6067,6 +6117,35 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 3
+          }
+        ]
+      ]
+    },
+    "Replace PDF Text Using Search Rules": {
+      "main": [
+        [
+          {
+            "node": "Record Replace PDF Text Using Search Rules Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Replace PDF Text Using Search Rules Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Replace PDF Text Using Search Rules Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 4
           }
         ]
       ]
