@@ -12,9 +12,10 @@ interface StructuredField {
 	displayName: string;
 	name: string;
 	example: IDataObject | IDataObject[];
+	defaultExpression?: string;
 	description: string;
 	documentationUrl: string;
-	noticeNote?: string;
+	formatNotice?: (documentationLink: string) => string;
 	show: NonNullable<INodeProperties['displayOptions']>['show'];
 	wrapArrayAs?: string;
 	validate?: (value: IDataObject | IDataObject[], body: IDataObject) => string | undefined;
@@ -24,9 +25,10 @@ export function createSearchJsonFields({
 	displayName,
 	name,
 	example,
+	defaultExpression,
 	description,
 	documentationUrl,
-	noticeNote,
+	formatNotice,
 	show,
 	wrapArrayAs,
 	validate,
@@ -69,6 +71,7 @@ export function createSearchJsonFields({
 	};
 
 	const displayOptions = { show };
+	const defaultValue = defaultExpression ?? JSON.stringify(example, null, 2);
 	const documentationLink = `<a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`;
 	return [
 		{
@@ -76,15 +79,14 @@ export function createSearchJsonFields({
 			name,
 			type: 'json',
 			required: true,
-			default: JSON.stringify(example, null, 2),
+			default: defaultValue,
 			description,
 			displayOptions,
 			routing: { send: { type: 'body', property: name, preSend: [prepare] } },
 		},
 		{
-			displayName: noticeNote
-				? `${noticeNote} ${documentationLink}`
-				: `${displayName} documentation: ${documentationLink}`,
+			displayName:
+				formatNotice?.(documentationLink) ?? `${displayName} documentation: ${documentationLink}`,
 			name: `${name}Notice`,
 			type: 'notice',
 			default: '',
@@ -94,14 +96,15 @@ export function createSearchJsonFields({
 }
 
 export function createSearchSelectionFields({
-	noticeNote = 'Use matches from Search PDF or AI Search PDF. In Expression mode, enter {{ $json.matches }} and use the same PDF you searched.',
+	formatNotice = (documentationLink) =>
+		`Connect a previous Search PDF or AI Search PDF node and use the same PDF you searched. ${documentationLink}`,
 	...field
 }: Omit<StructuredField, 'displayName' | 'name' | 'wrapArrayAs'>): INodeProperties[] {
 	return createSearchJsonFields({
 		...field,
 		displayName: 'Selections',
 		name: 'selections',
-		noticeNote,
+		formatNotice,
 		wrapArrayAs: 'matches',
 	});
 }

@@ -11,6 +11,7 @@ import {
 } from '../../../../nodes/PdfRest/actions/redactionPreview.operation';
 
 import { createMultipartFormData } from '../../../../nodes/PdfRest/helpers/multipart';
+import { searchSelectionsExample } from '../../../../nodes/PdfRest/helpers/searchModify';
 
 const getRedactions = () => redactionPreviewDescription.find(({ name }) => name === 'redactions')!;
 
@@ -192,26 +193,25 @@ describe('Preview Text Redactions operation', () => {
 		expect(responseRequest.headers).toEqual({ Accept: 'application/json' });
 	});
 
-	it('preserves the legacy default mode and the selections example', () => {
+	it('keeps find text as the default mode and prefills selections from matches', () => {
 		const source = redactionPreviewDescription.find(({ name }) => name === 'matchSource');
 		const field = redactionPreviewDescription.find(({ name }) => name === 'selections')!;
 		expect(source?.default).toBe('findText');
 		expect(field.displayOptions?.show?.matchSource).toEqual(['selections']);
-		const selections = JSON.parse(field.default as string);
-		expect(selections.matches[0]).toEqual({
-			match_id: 'm1',
-			text: 'Project Aurora',
-			locations: [{ page: 1, rects: [{ x: 72, y: 640, width: 85.2, height: 12 }] }],
-		});
+		expect(field.default).toBe('={{ $json.matches }}');
 	});
 
 	describe.each(['resourceId', 'inputFile'])('selections with %s input', (inputType) => {
-		it.each(['={{ $json.matches }}', '={{ { matches: $json.matches } }}'])(
+		it.each(['the default expression', 'an object expression'])(
 			'prepares the same request for %s',
-			async (expression) => {
+			async (source) => {
 				const field = redactionPreviewDescription.find(({ name }) => name === 'selections')!;
-				const expected = JSON.parse(field.default as string);
-				const data = { $json: expected } as IWorkflowDataProxyData;
+				const expression =
+					source === 'the default expression'
+						? (field.default as string)
+						: '={{ { matches: $json.matches } }}';
+				const expected = searchSelectionsExample;
+				const data = { $json: expected } as unknown as IWorkflowDataProxyData;
 				const selections = new Expression('UTC').resolveSimpleParameterValue(expression, data);
 				const request = { url: '/preview', body: { selections } };
 				const context = { getNodeParameter: () => inputType } as unknown as IExecuteSingleFunctions;

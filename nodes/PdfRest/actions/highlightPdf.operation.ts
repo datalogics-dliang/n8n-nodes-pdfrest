@@ -101,6 +101,7 @@ export const highlightPdfDescription: INodeProperties[] = [
 	}),
 	...createSearchSelectionFields({
 		example: searchSelectionsExample,
+		defaultExpression: '={{ $json.matches }}',
 		description: 'Search results containing the matches to highlight in the original PDF',
 		documentationUrl:
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/highlight-pdf/POST/pdf-with-highlighted-text/',

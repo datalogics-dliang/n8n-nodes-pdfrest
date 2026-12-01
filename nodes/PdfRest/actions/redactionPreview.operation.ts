@@ -186,6 +186,7 @@ export const redactionPreviewDescription: INodeProperties[] = [
 	},
 	...createSearchSelectionFields({
 		example: searchSelectionsExample,
+		defaultExpression: '={{ $json.matches }}',
 		description: 'An array of matches from Search PDF or an object with a matches array',
 		documentationUrl:
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview/',

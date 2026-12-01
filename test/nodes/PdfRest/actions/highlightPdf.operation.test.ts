@@ -4,6 +4,7 @@ import {
 	highlightPdfDescription,
 	highlightPdfOperation,
 } from '../../../../nodes/PdfRest/actions/highlightPdf.operation';
+import { searchSelectionsExample } from '../../../../nodes/PdfRest/helpers/searchModify';
 
 describe('Highlight PDF Text operation', () => {
 	const field = (name: string) =>
@@ -32,7 +33,7 @@ describe('Highlight PDF Text operation', () => {
 	])(
 		'preserves selections and converts color with %s input and a matches %s',
 		async (inputType, shape) => {
-			const selections = JSON.parse(field('selections')?.default as string);
+			const selections = searchSelectionsExample;
 			expect(selections).toEqual({
 				matches: [
 					{
