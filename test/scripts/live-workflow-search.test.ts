@@ -21,6 +21,8 @@ const cases = [
 ] as const;
 
 const merge = 'Merge Search and Modification Results';
+const findReplacementMatches = 'Find Matches for Replacement';
+const attachOriginalPdf = 'Attach Original PDF to Replacement Matches';
 
 function verifySearchBranches(
 	workflow: Workflow,
@@ -34,19 +36,61 @@ function verifySearchBranches(
 	expect(node(merge)?.parameters.numberInputs).toBe(cases.length);
 	for (const [index, [name, operation, path]] of cases.entries()) {
 		const result = `Record ${name} Result`;
+		const isReplacement = operation === 'replacePdfText';
 		expect(node(name)).toMatchObject({
 			onError: 'continueErrorOutput',
-			parameters: { operation, ...parameters },
+			parameters: {
+				...parameters,
+				operation,
+				...(isReplacement && parameters.inputType === 'resourceId'
+					? { resourceId: "={{ $('pdfRest').first().json.files[0].id }}" }
+					: {}),
+			},
 		});
-		expect(workflow.connections[source].main[0]).toContainEqual(edge(name));
+		expect(workflow.connections[source].main[0]).toContainEqual(
+			edge(isReplacement ? findReplacementMatches : name),
+		);
 		const search = { type: 'literal', value: 'minutes' };
 		if (operation === 'searchPdf' || operation === 'highlightPdf') {
 			expect(JSON.parse(String(node(name)?.parameters.searches))).toEqual([search]);
 		}
-		if (operation === 'replacePdfText') {
-			expect(JSON.parse(String(node(name)?.parameters.replacements))).toEqual([
-				{ search, replacement: 'time', layout_mode: replacementLayout },
+		if (isReplacement) {
+			expect(node(name)?.parameters).toMatchObject({
+				matchSource: 'selections',
+				replacementText: 'time',
+				layoutMode: replacementLayout,
+				selections: '={{ $json.matches }}',
+			});
+			expect(node(name)?.parameters).not.toHaveProperty('replacements');
+			const find = node(findReplacementMatches);
+			expect(find).toMatchObject({
+				onError: 'continueErrorOutput',
+				parameters: {
+					...parameters,
+					operation: 'searchPdf',
+					options: { pages: '1' },
+				},
+			});
+			expect(JSON.parse(String(find?.parameters.searches))).toEqual([search]);
+			expect(find?.parameters.options).not.toHaveProperty('outputType');
+			const isMultipart = parameters.inputType === 'inputFile';
+			expect(workflow.connections[findReplacementMatches].main).toEqual([
+				[edge(isMultipart ? attachOriginalPdf : name)],
+				[edge(result)],
 			]);
+			if (isMultipart) {
+				expect(node(attachOriginalPdf)).toMatchObject({
+					type: 'n8n-nodes-base.code',
+					onError: 'continueErrorOutput',
+					parameters: {
+						jsCode: expect.stringContaining(`$('${source}').first().binary`),
+					},
+				});
+				expect(workflow.connections[attachOriginalPdf].main).toEqual([
+					[edge(name)],
+					[edge(result)],
+				]);
+			}
 		}
 		expect(workflow.connections[name].main).toEqual([[edge(result)], [edge(result)]]);
 		expect(node(result)?.parameters.jsonOutput).toContain('$prevNode.name');

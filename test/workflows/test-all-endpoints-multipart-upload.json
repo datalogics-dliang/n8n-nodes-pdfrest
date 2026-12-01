@@ -3286,11 +3286,10 @@
     },
     {
       "parameters": {
-        "operation": "replacePdfText",
+        "operation": "searchPdf",
         "inputType": "inputFile",
         "inputFileDataFieldName": "data",
-        "matchSource": "findText",
-        "replacements": "[{\"search\":{\"type\":\"literal\",\"value\":\"minutes\"},\"replacement\":\"time\",\"layout_mode\":\"reflow\"}]",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
         "options": {
           "includeFileInfo": false,
           "pages": "1"
@@ -3301,6 +3300,52 @@
       "typeVersion": 1,
       "position": [
         -912,
+        14592
+      ],
+      "id": "0940b200-d0bb-4b75-86c3-d367944e8496",
+      "name": "Find Matches for Replacement",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: $json, binary: $('Read/Write Files from Disk').first().binary };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        14592
+      ],
+      "id": "1640abd8-99f7-4f7a-887c-a61918a8f5bb",
+      "name": "Attach Original PDF to Replacement Matches",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "replacePdfText",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "selections",
+        "replacementText": "time",
+        "layoutMode": "reflow",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -432,
         14592
       ],
       "id": "8f109514-bc41-44c8-9006-848aeeb74db9",
@@ -3323,7 +3368,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        -464,
+        -192,
         14592
       ],
       "id": "46db7cb3-d2f1-479a-a353-e6e680840383",
@@ -3336,7 +3381,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        -224,
+        48,
         14304
       ],
       "id": "12ba880b-ddb6-4bbb-b8af-da933b44a857",
@@ -3682,7 +3727,7 @@
             "index": 0
           },
           {
-            "node": "Replace PDF Text",
+            "node": "Find Matches for Replacement",
             "type": "main",
             "index": 0
           }
@@ -5924,6 +5969,42 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 2
+          }
+        ]
+      ]
+    },
+    "Find Matches for Replacement": {
+      "main": [
+        [
+          {
+            "node": "Attach Original PDF to Replacement Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Replace PDF Text Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Original PDF to Replacement Matches": {
+      "main": [
+        [
+          {
+            "node": "Replace PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Replace PDF Text Result",
+            "type": "main",
+            "index": 0
           }
         ]
       ]

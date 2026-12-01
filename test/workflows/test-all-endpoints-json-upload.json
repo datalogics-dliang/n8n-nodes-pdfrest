@@ -3592,11 +3592,10 @@
     },
     {
       "parameters": {
-        "operation": "replacePdfText",
+        "operation": "searchPdf",
         "inputType": "resourceId",
         "resourceId": "={{ $json.files[0].id }}",
-        "matchSource": "findText",
-        "replacements": "[{\"search\":{\"type\":\"literal\",\"value\":\"minutes\"},\"replacement\":\"time\",\"layout_mode\":\"shrink_to_fit\"}]",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
         "options": {
           "includeFileInfo": false,
           "pages": "1"
@@ -3607,6 +3606,37 @@
       "typeVersion": 1,
       "position": [
         432,
+        11760
+      ],
+      "id": "a7a1785a-15d7-4448-a04c-93181f2d3a35",
+      "name": "Find Matches for Replacement",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "replacePdfText",
+        "inputType": "resourceId",
+        "resourceId": "={{ $('pdfRest').first().json.files[0].id }}",
+        "matchSource": "selections",
+        "replacementText": "time",
+        "layoutMode": "shrink_to_fit",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        656,
         11760
       ],
       "id": "ea8d3e79-ab73-443f-b60d-cb35e0abc8af",
@@ -6163,7 +6193,7 @@
             "index": 0
           },
           {
-            "node": "Replace PDF Text",
+            "node": "Find Matches for Replacement",
             "type": "main",
             "index": 0
           }
@@ -6584,6 +6614,24 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 2
+          }
+        ]
+      ]
+    },
+    "Find Matches for Replacement": {
+      "main": [
+        [
+          {
+            "node": "Replace PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Replace PDF Text Result",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
