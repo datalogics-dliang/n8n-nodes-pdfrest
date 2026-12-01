@@ -35,6 +35,12 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   existing notice format with the field's display name followed by
   `documentation:` and the link text **Learn how to build the object**.
   For a JSON field inside Optional Fields, put the link in the field's hint.
+- When a new tool accepts selections from Search PDF or AI Search PDF, use
+  the shared selection field factory. Accept both the upstream `matches`
+  array and an object with a `matches` array, and wrap a bare array before
+  sending it to pdfRest. In the notice, name both search tools and explain
+  how to pass their matches with the same PDF. Show how to add any required
+  per-match fields, such as replacement text, and test both input shapes.
 - Use any supplied field-to-URL mapping exactly. For unmapped fields, prefer
   verified field documentation, followed by the official endpoint reference
   or tool page that covers the parameter. Test the default formatting,
