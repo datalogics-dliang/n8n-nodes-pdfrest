@@ -41,12 +41,14 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   sending it to pdfRest. When the node can use the matches directly, prefill
   Selections in **Use Existing Matches** mode with `={{ $json.matches }}` in
   the descriptor. Keep the notice short. Tell users to connect Search PDF
-  or AI Search PDF and use the same PDF they searched. When users must
-  supply extra values per match, such as in Replace PDF Text, keep the
-  OpenAPI example as the default and explain what to add. End both notice
-  variants with the **Learn how to build the object** link inline. Test both
-  input shapes and verify that the prefill resolves from incoming matches
-  and preserves saved selections.
+  or AI Search PDF and use the same PDF they searched. If matches need an
+  additional value, consider a node field that supplies a default for each
+  match, as in Replace PDF Text. Preserve values users supply per match,
+  including an explicit empty string where the API gives it meaning. Explain
+  per-match overrides in the notice. End the notice with the
+  **Learn how to build the object** link inline. Test both input shapes and
+  verify that the prefill resolves from incoming matches and preserves
+  saved selections.
 - Use any supplied field-to-URL mapping exactly. For unmapped fields, prefer
   verified field documentation, followed by the official endpoint reference
   or tool page that covers the parameter. Test the default formatting,
