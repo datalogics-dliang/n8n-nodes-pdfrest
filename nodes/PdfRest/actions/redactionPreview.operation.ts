@@ -11,7 +11,7 @@ import { createIncludeFileInfoField, createResponseTypeField } from '../helpers/
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
 import {
 	createMatchSourceField,
-	createSearchJsonFields,
+	createSearchSelectionFields,
 	searchSelectionsExample,
 } from '../helpers/searchModify';
 
@@ -184,15 +184,12 @@ export const redactionPreviewDescription: INodeProperties[] = [
 		default: '',
 		displayOptions: { show: { operation: ['redactionPreview'], matchSource: ['findText'] } },
 	},
-	...createSearchJsonFields({
-		displayName: 'Selections',
-		name: 'selections',
+	...createSearchSelectionFields({
 		example: searchSelectionsExample,
 		description: 'An array of matches from Search PDF or an object with a matches array',
 		documentationUrl:
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview/',
 		show: { operation: ['redactionPreview'], matchSource: ['selections'] },
-		wrapArrayAs: 'matches',
 	}),
 	{
 		displayName: 'Optional Fields',

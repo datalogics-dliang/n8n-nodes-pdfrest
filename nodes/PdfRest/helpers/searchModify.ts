@@ -14,6 +14,7 @@ interface StructuredField {
 	example: IDataObject | IDataObject[];
 	description: string;
 	documentationUrl: string;
+	noticeNote?: string;
 	show: NonNullable<INodeProperties['displayOptions']>['show'];
 	wrapArrayAs?: string;
 	validate?: (value: IDataObject | IDataObject[], body: IDataObject) => string | undefined;
@@ -25,6 +26,7 @@ export function createSearchJsonFields({
 	example,
 	description,
 	documentationUrl,
+	noticeNote,
 	show,
 	wrapArrayAs,
 	validate,
@@ -67,6 +69,7 @@ export function createSearchJsonFields({
 	};
 
 	const displayOptions = { show };
+	const documentationLink = `${displayName} documentation: <a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`;
 	return [
 		{
 			displayName,
@@ -79,13 +82,26 @@ export function createSearchJsonFields({
 			routing: { send: { type: 'body', property: name, preSend: [prepare] } },
 		},
 		{
-			displayName: `${displayName} documentation: <a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`,
+			displayName: noticeNote ? `${documentationLink}<br>${noticeNote}` : documentationLink,
 			name: `${name}Notice`,
 			type: 'notice',
 			default: '',
 			displayOptions,
 		},
 	];
+}
+
+export function createSearchSelectionFields({
+	noticeNote = 'Use the same PDF and set Selections to <code>{{ $json.matches }}</code> from Search PDF or AI Search PDF.',
+	...field
+}: Omit<StructuredField, 'displayName' | 'name' | 'wrapArrayAs'>): INodeProperties[] {
+	return createSearchJsonFields({
+		...field,
+		displayName: 'Selections',
+		name: 'selections',
+		noticeNote,
+		wrapArrayAs: 'matches',
+	});
 }
 
 export function createSearchResourceIdField(operation: string): INodeProperties {

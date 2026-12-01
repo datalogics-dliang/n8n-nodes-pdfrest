@@ -7,6 +7,7 @@ import {
 	createSearchOutputNameField,
 	createSearchPagesField,
 	createSearchResourceIdField,
+	createSearchSelectionFields,
 } from '../helpers/searchModify';
 
 const operation = 'replacePdfText';
@@ -48,9 +49,7 @@ export const replacePdfTextDescription: INodeProperties[] = [
 			return undefined;
 		},
 	}),
-	...createSearchJsonFields({
-		displayName: 'Selections',
-		name: 'selections',
+	...createSearchSelectionFields({
 		example: {
 			matches: [
 				{
@@ -63,6 +62,8 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		},
 		description:
 			'Unmasked search results with replacement text added to each retained match. Use an empty string to remove text.',
+		noticeNote:
+			'Use matches from Search PDF or AI Search PDF with the same PDF. Add a <code>replacement</code> string to each match, for example <code>{{ $json.matches.map(match => ({ ...match, replacement: "new text" })) }}</code>.',
 		documentationUrl:
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text/',
 		show: { operation: [operation], matchSource: ['selections'] },

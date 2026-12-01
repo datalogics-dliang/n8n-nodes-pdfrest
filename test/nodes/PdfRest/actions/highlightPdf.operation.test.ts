@@ -24,9 +24,14 @@ describe('Highlight PDF Text operation', () => {
 		expect(option('locked')?.default).toBe(false);
 	});
 
-	it.each(['resourceId', 'inputFile'])(
-		'preserves selections and converts color with %s input',
-		async (inputType) => {
+	it.each([
+		['resourceId', 'object'],
+		['resourceId', 'array'],
+		['inputFile', 'object'],
+		['inputFile', 'array'],
+	])(
+		'preserves selections and converts color with %s input and a matches %s',
+		async (inputType, shape) => {
 			const selections = JSON.parse(field('selections')?.default as string);
 			expect(selections).toEqual({
 				matches: [
@@ -39,7 +44,10 @@ describe('Highlight PDF Text operation', () => {
 			});
 			const request = {
 				url: '/pdf-with-highlighted-text',
-				body: { selections, rgb_color: '#FFFF00' },
+				body: {
+					selections: shape === 'array' ? selections.matches : selections,
+					rgb_color: '#FFFF00',
+				},
 			};
 			const context = { getNodeParameter: () => inputType } as unknown as IExecuteSingleFunctions;
 			await field('selections')!.routing!.send!.preSend![0].call(context, request);

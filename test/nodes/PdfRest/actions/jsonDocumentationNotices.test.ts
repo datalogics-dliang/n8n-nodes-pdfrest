@@ -156,7 +156,7 @@ describe('JSON documentation notices', () => {
 			redactionPreviewDescription,
 			'redact-pdf/POST/pdf-with-redacted-text-preview/',
 		],
-	] as const)('links %s %s beside its formatted default', (_tool, name, description, path) => {
+	] as const)('links %s %s beside its formatted default', (tool, name, description, path) => {
 		const index = description.findIndex((field) => field.name === name);
 		expect(index).toBeGreaterThanOrEqual(0);
 		const field = description[index];
@@ -165,12 +165,23 @@ describe('JSON documentation notices', () => {
 		expect(field.type).toBe('json');
 		expect(example).toContain('\n  ');
 		expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
-		expect(description[index + 1]).toMatchObject({
-			displayName: `${field.displayName} documentation: <a href="${url}" target="_blank">Learn how to build the object</a>`,
+		const notice = description[index + 1];
+		expect(notice).toMatchObject({
 			name: `${name}Notice`,
 			type: 'notice',
 			displayOptions: field.displayOptions,
 		});
+		expect(notice.displayName).toContain(
+			`${field.displayName} documentation: <a href="${url}" target="_blank">Learn how to build the object</a>`,
+		);
+		if (name === 'selections') {
+			expect(notice.displayName).toContain('Search PDF or AI Search PDF');
+			expect(notice.displayName).toContain(
+				tool === 'Replace PDF Text'
+					? 'replacement: "new text"'
+					: '<code>{{ $json.matches }}</code>',
+			);
+		}
 	});
 
 	it('links to redaction padding documentation from the optional field hint', () => {

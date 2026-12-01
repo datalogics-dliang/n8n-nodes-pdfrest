@@ -1,4 +1,8 @@
-import type { IExecuteSingleFunctions } from 'n8n-workflow';
+import {
+	Expression,
+	type IExecuteSingleFunctions,
+	type IWorkflowDataProxyData,
+} from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import {
 	replacePdfTextDescription,
@@ -59,6 +63,30 @@ describe('Replace PDF Text operation', () => {
 			await prepare('selections').call(context, request);
 			expect(request.body.selections).toEqual(
 				inputType === 'inputFile' ? JSON.stringify(selections) : selections,
+			);
+		},
+	);
+
+	it.each(['resourceId', 'inputFile'])(
+		'wraps matches with replacement text from a search expression for %s input',
+		async (inputType) => {
+			const selections = JSON.parse(field('selections')?.default as string);
+			const { match_id, text, locations } = selections.matches[0];
+			const match = { match_id, text, locations };
+			const data = { $json: { matches: [match] } } as unknown as IWorkflowDataProxyData;
+			const expression =
+				'={{ $json.matches.map(match => ({ ...match, replacement: "new text" })) }}';
+			const request = {
+				url: '/pdf-with-replaced-text',
+				body: { selections: new Expression('UTC').resolveSimpleParameterValue(expression, data) },
+			};
+			const context = { getNodeParameter: () => inputType } as unknown as IExecuteSingleFunctions;
+
+			await prepare('selections').call(context, request);
+
+			const expected = { matches: [{ ...match, replacement: 'new text' }] };
+			expect(request.body.selections).toEqual(
+				inputType === 'inputFile' ? JSON.stringify(expected) : expected,
 			);
 		},
 	);

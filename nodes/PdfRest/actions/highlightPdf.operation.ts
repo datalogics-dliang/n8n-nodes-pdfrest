@@ -8,6 +8,7 @@ import {
 	createSearchOutputNameField,
 	createSearchPagesField,
 	createSearchResourceIdField,
+	createSearchSelectionFields,
 	searchSelectionsExample,
 } from '../helpers/searchModify';
 
@@ -98,9 +99,7 @@ export const highlightPdfDescription: INodeProperties[] = [
 			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/highlight-pdf/POST/pdf-with-highlighted-text.body.searches/',
 		show: { operation: [operation], matchSource: ['findText'] },
 	}),
-	...createSearchJsonFields({
-		displayName: 'Selections',
-		name: 'selections',
+	...createSearchSelectionFields({
 		example: searchSelectionsExample,
 		description: 'Search results containing the matches to highlight in the original PDF',
 		documentationUrl:
