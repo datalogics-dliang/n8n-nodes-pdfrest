@@ -74,7 +74,7 @@ export const rasterizeDescription: INodeProperties[] = [
 				type: 'number',
 				default: 300,
 				typeOptions: { minValue: 12, maxValue: 2400, numberPrecision: 0 },
-				description: 'The resolution in dots per inch',
+				description: 'The resolution in dots per inch (DPI), from 12 to 2400 in whole numbers',
 				routing: { send: { type: 'body', property: 'resolution', preSend: [validateResolution] } },
 			},
 			createResponseTypeField('rasterize'),
