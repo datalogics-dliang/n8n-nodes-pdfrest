@@ -3197,6 +3197,21 @@
     },
     {
       "parameters": {
+        "fileSelector": "test/fixtures/02-sworn-declaration.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1136,
+        14208
+      ],
+      "id": "f2fcb993-ba7a-4cfd-8bdb-4445f92c816f",
+      "name": "Read Sworn Declaration for AI Search",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
         "operation": "aiSearchPdf",
         "inputType": "inputFile",
         "inputFileDataFieldName": "data",
@@ -3476,6 +3491,11 @@
             "node": "Read PostScript and Job Options",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Read Sworn Declaration for AI Search",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -3713,11 +3733,6 @@
           },
           {
             "node": "Search PDF",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "AI Search PDF",
             "type": "main",
             "index": 0
           },
@@ -5909,6 +5924,24 @@
         [
           {
             "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Sworn Declaration for AI Search": {
+      "main": [
+        [
+          {
+            "node": "AI Search PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record AI Search PDF Result",
             "type": "main",
             "index": 0
           }

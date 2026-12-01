@@ -19,10 +19,13 @@ const cases = [
 	['Highlight PDF Text', 'highlightPdf', '/pdf-with-highlighted-text'],
 	['Replace PDF Text', 'replacePdfText', '/pdf-with-replaced-text'],
 ] as const;
+const jsonCases = cases.filter(([, operation]) => operation !== 'aiSearchPdf');
 
 const merge = 'Merge Search and Modification Results';
 const findReplacementMatches = 'Find Matches for Replacement';
 const attachOriginalPdf = 'Attach Original PDF to Replacement Matches';
+const readSwornDeclaration = 'Read Sworn Declaration for AI Search';
+const edge = (target: string, index = 0) => ({ node: target, type: 'main', index });
 
 function verifySearchBranches(
 	workflow: Workflow,
@@ -32,9 +35,9 @@ function verifySearchBranches(
 	replacementLayout: 'reflow' | 'shrink_to_fit',
 ) {
 	const node = (name: string) => workflow.nodes.find((entry) => entry.name === name);
-	const edge = (target: string, index = 0) => ({ node: target, type: 'main', index });
-	expect(node(merge)?.parameters.numberInputs).toBe(cases.length);
-	for (const [index, [name, operation, path]] of cases.entries()) {
+	const workflowCases = parameters.inputType === 'resourceId' ? jsonCases : cases;
+	expect(node(merge)?.parameters.numberInputs).toBe(workflowCases.length);
+	for (const [index, [name, operation, path]] of workflowCases.entries()) {
 		const result = `Record ${name} Result`;
 		const isReplacement = operation === 'replacePdfText';
 		expect(node(name)).toMatchObject({
@@ -47,7 +50,8 @@ function verifySearchBranches(
 					: {}),
 			},
 		});
-		expect(workflow.connections[source].main[0]).toContainEqual(
+		const branchSource = operation === 'aiSearchPdf' ? readSwornDeclaration : source;
+		expect(workflow.connections[branchSource].main[0]).toContainEqual(
 			edge(isReplacement ? findReplacementMatches : name),
 		);
 		const search = { type: 'literal', value: 'minutes' };
@@ -116,9 +120,12 @@ describe('Search and modification live workflows', () => {
 			},
 			'shrink_to_fit',
 		);
+		expect(
+			jsonWorkflow.nodes.some(({ parameters }) => parameters.operation === 'aiSearchPdf'),
+		).toBe(false);
 	});
 	it('completes every search branch if the shared upload fails', () => {
-		for (const [index, [name]] of cases.entries()) {
+		for (const [index, [name]] of jsonCases.entries()) {
 			const skipped = `Record ${name} Skipped After Shared Upload Failure`;
 			expect(jsonWorkflow.connections.pdfRest.main[1]).toContainEqual({
 				node: skipped,
@@ -151,5 +158,23 @@ describe('Search and modification live workflows', () => {
 				outputFileDataFieldName: 'searchResults',
 			},
 		});
+	});
+	it('reads the sworn declaration for AI Search and records reader failures', () => {
+		const { nodes, connections } = multipartWorkflow;
+		expect(nodes.find(({ name }) => name === readSwornDeclaration)).toMatchObject({
+			type: 'n8n-nodes-base.readWriteFile',
+			onError: 'continueErrorOutput',
+			parameters: { fileSelector: 'test/fixtures/02-sworn-declaration.pdf' },
+		});
+		expect(connections['When clicking ‘Execute workflow’'].main[0]).toContainEqual(
+			edge(readSwornDeclaration),
+		);
+		expect(connections['Read/Write Files from Disk'].main[0]).not.toContainEqual(
+			edge('AI Search PDF'),
+		);
+		expect(connections[readSwornDeclaration].main).toEqual([
+			[edge('AI Search PDF')],
+			[edge('Record AI Search PDF Result')],
+		]);
 	});
 });

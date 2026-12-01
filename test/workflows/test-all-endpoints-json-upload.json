@@ -3503,50 +3503,6 @@
     },
     {
       "parameters": {
-        "operation": "aiSearchPdf",
-        "inputType": "resourceId",
-        "resourceId": "={{ $json.files[0].id }}",
-        "searches": "[{\"type\":\"ai_preset\",\"value\":\"person_name\"}]",
-        "options": {
-          "includeFileInfo": false,
-          "pages": "1"
-        },
-        "requestOptions": {}
-      },
-      "type": "CUSTOM.pdfRest",
-      "typeVersion": 1,
-      "position": [
-        432,
-        11376
-      ],
-      "id": "e74ee67e-0c94-41a8-856e-c1d8d4f9b4fc",
-      "name": "AI Search PDF",
-      "executeOnce": true,
-      "credentials": {
-        "pdfRestApi": {
-          "id": "ON04bE7YVBE2OCC6",
-          "name": "pdfRest account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        880,
-        11376
-      ],
-      "id": "bf234854-9063-4ad7-b6be-c4060b4ecae6",
-      "name": "Record AI Search PDF Result"
-    },
-    {
-      "parameters": {
         "operation": "highlightPdf",
         "inputType": "resourceId",
         "resourceId": "={{ $json.files[0].id }}",
@@ -3667,7 +3623,7 @@
     },
     {
       "parameters": {
-        "numberInputs": 4
+        "numberInputs": 3
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -3692,21 +3648,6 @@
       ],
       "id": "bcc67fd8-f353-4c9b-85c2-bfa7904e64c7",
       "name": "Record Search PDF Skipped After Shared Upload Failure"
-    },
-    {
-      "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={{ { skipped: { node: \"AI Search PDF\", blockedBy: $prevNode.name } } }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        656,
-        11456
-      ],
-      "id": "5b3838e4-632d-45db-975a-070d3cb3daae",
-      "name": "Record AI Search PDF Skipped After Shared Upload Failure"
     },
     {
       "parameters": {
@@ -6183,11 +6124,6 @@
             "index": 0
           },
           {
-            "node": "AI Search PDF",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Highlight PDF Text",
             "type": "main",
             "index": 0
@@ -6385,11 +6321,6 @@
             "index": 0
           },
           {
-            "node": "Record AI Search PDF Skipped After Shared Upload Failure",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Record Highlight PDF Text Skipped After Shared Upload Failure",
             "type": "main",
             "index": 0
@@ -6560,35 +6491,6 @@
         ]
       ]
     },
-    "AI Search PDF": {
-      "main": [
-        [
-          {
-            "node": "Record AI Search PDF Result",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Record AI Search PDF Result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Record AI Search PDF Result": {
-      "main": [
-        [
-          {
-            "node": "Merge Search and Modification Results",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
     "Highlight PDF Text": {
       "main": [
         [
@@ -6613,7 +6515,7 @@
           {
             "node": "Merge Search and Modification Results",
             "type": "main",
-            "index": 2
+            "index": 1
           }
         ]
       ]
@@ -6660,7 +6562,7 @@
           {
             "node": "Merge Search and Modification Results",
             "type": "main",
-            "index": 3
+            "index": 2
           }
         ]
       ]
@@ -6687,7 +6589,7 @@
         ]
       ]
     },
-    "Record AI Search PDF Skipped After Shared Upload Failure": {
+    "Record Highlight PDF Text Skipped After Shared Upload Failure": {
       "main": [
         [
           {
@@ -6698,24 +6600,13 @@
         ]
       ]
     },
-    "Record Highlight PDF Text Skipped After Shared Upload Failure": {
-      "main": [
-        [
-          {
-            "node": "Merge Search and Modification Results",
-            "type": "main",
-            "index": 2
-          }
-        ]
-      ]
-    },
     "Record Replace PDF Text Skipped After Shared Upload Failure": {
       "main": [
         [
           {
             "node": "Merge Search and Modification Results",
             "type": "main",
-            "index": 3
+            "index": 2
           }
         ]
       ]
