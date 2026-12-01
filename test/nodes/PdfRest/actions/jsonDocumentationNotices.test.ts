@@ -177,9 +177,10 @@ describe('JSON documentation notices', () => {
 		});
 		const link = `<a href="${url}" target="_blank">Learn how to build the object</a>`;
 		if (name === 'selections' && tool === 'Replace PDF Text') {
-			expect(notice.displayName).toMatch(/^Use matches from Search PDF or AI Search PDF/);
+			expect(notice.displayName).toMatch(/^Connect Search PDF or AI Search PDF/);
 			expect(notice.displayName.endsWith(`. ${link}`)).toBe(true);
-			expect(notice.displayName).toContain('replacement: "new text"');
+			expect(notice.displayName).toContain('copy the matches list into Selections and edit it');
+			expect(notice.displayName).toContain('Split Out, Edit Fields, and Aggregate');
 		} else if (name === 'selections') {
 			expect(notice.displayName).toBe(
 				`Connect a previous Search PDF or AI Search PDF node and use the same PDF you searched. ${link}`,
@@ -187,7 +188,7 @@ describe('JSON documentation notices', () => {
 		} else {
 			expect(notice.displayName).toBe(`${field.displayName} documentation: ${link}`);
 		}
-		if (name === 'selections' && tool !== 'Replace PDF Text') {
+		if (name === 'selections') {
 			const operation = field.displayOptions!.show!.operation[0];
 			const operationField = pdfRestDescription.find(
 				(parameter) => parameter.name === 'operation',

@@ -1,6 +1,7 @@
 import {
 	NodeOperationError,
 	type IDataObject,
+	type IExecuteSingleFunctions,
 	type INodeProperties,
 	type PreSendAction,
 } from 'n8n-workflow';
@@ -19,6 +20,10 @@ interface StructuredField {
 	show: NonNullable<INodeProperties['displayOptions']>['show'];
 	wrapArrayAs?: string;
 	validate?: (value: IDataObject | IDataObject[], body: IDataObject) => string | undefined;
+	transform?: (
+		this: IExecuteSingleFunctions,
+		value: IDataObject | IDataObject[],
+	) => IDataObject | IDataObject[];
 }
 
 export function createSearchJsonFields({
@@ -32,6 +37,7 @@ export function createSearchJsonFields({
 	show,
 	wrapArrayAs,
 	validate,
+	transform,
 }: StructuredField): INodeProperties[] {
 	const isArray = Array.isArray(example);
 	const prepare: PreSendAction = async function (request) {
@@ -61,11 +67,12 @@ export function createSearchJsonFields({
 		const structured = value as IDataObject | IDataObject[];
 		const error = validate?.(structured, body);
 		if (error) throw new NodeOperationError(this.getNode(), error);
+		const prepared = transform ? transform.call(this, structured) : structured;
 
 		body[name] =
 			this.getNodeParameter('inputType', 'inputFile') === 'inputFile'
-				? JSON.stringify(structured)
-				: structured;
+				? JSON.stringify(prepared)
+				: prepared;
 		request.body = body;
 		return request;
 	};
