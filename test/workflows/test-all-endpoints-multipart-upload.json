@@ -3524,7 +3524,96 @@
     },
     {
       "parameters": {
-        "numberInputs": 6
+        "operation": "searchPdf",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        15168
+      ],
+      "id": "3cbbf0c5-8e39-40dd-8c6e-1f43963dcec4",
+      "name": "Find Matches for Redaction Preview",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: $json, binary: $('Read/Write Files from Disk').first().binary };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        15168
+      ],
+      "id": "0a36764b-ea66-4cd9-9f27-50a1313a5d99",
+      "name": "Attach Original PDF to Redaction Preview Matches",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "redactionPreview",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "selections",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false,
+          "redactionPadding": "{\"top\":4,\"right\":0,\"bottom\":4,\"left\":0}"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        15168
+      ],
+      "id": "6523f57b-7c60-446b-a820-9e6ffb9fe9ec",
+      "name": "Preview Text Redactions Using Existing Matches",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -192,
+        15168
+      ],
+      "id": "0af03e39-1a8a-4c27-9fce-2ca7f6f8b1b1",
+      "name": "Record Preview Text Redactions Using Existing Matches Result"
+    },
+    {
+      "parameters": {
+        "numberInputs": 7
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -3886,6 +3975,11 @@
           },
           {
             "node": "Find Matches for Highlighting",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Matches for Redaction Preview",
             "type": "main",
             "index": 0
           }
@@ -6304,6 +6398,71 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 5
+          }
+        ]
+      ]
+    },
+    "Find Matches for Redaction Preview": {
+      "main": [
+        [
+          {
+            "node": "Attach Original PDF to Redaction Preview Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Preview Text Redactions Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Original PDF to Redaction Preview Matches": {
+      "main": [
+        [
+          {
+            "node": "Preview Text Redactions Using Existing Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Preview Text Redactions Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preview Text Redactions Using Existing Matches": {
+      "main": [
+        [
+          {
+            "node": "Record Preview Text Redactions Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Preview Text Redactions Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Preview Text Redactions Using Existing Matches Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 6
           }
         ]
       ]

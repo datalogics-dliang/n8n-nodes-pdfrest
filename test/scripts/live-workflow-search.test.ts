@@ -15,6 +15,7 @@ type Workflow = {
 
 const replaceUsingRules = 'Replace PDF Text Using Search Rules';
 const highlightUsingMatches = 'Highlight PDF Text Using Existing Matches';
+const previewUsingMatches = 'Preview Text Redactions Using Existing Matches';
 const cases = [
 	['Search PDF', 'searchPdf', '/search-results'],
 	['AI Search PDF', 'aiSearchPdf', '/ai-search-results'],
@@ -22,6 +23,7 @@ const cases = [
 	['Replace PDF Text', 'replacePdfText', '/pdf-with-replaced-text'],
 	[replaceUsingRules, 'replacePdfText', '/pdf-with-replaced-text'],
 	[highlightUsingMatches, 'highlightPdf', '/pdf-with-highlighted-text'],
+	[previewUsingMatches, 'redactionPreview', '/pdf-with-redacted-text-preview'],
 ] as const;
 const jsonCases = cases.filter(([, operation]) => operation !== 'aiSearchPdf');
 
@@ -29,6 +31,7 @@ const merge = 'Merge Search and Modification Results';
 const matchPurposes = new Map([
 	['Replace PDF Text', 'Replacement'],
 	[highlightUsingMatches, 'Highlighting'],
+	[previewUsingMatches, 'Redaction Preview'],
 ]);
 const readSwornDeclaration = 'Read Sworn Declaration for AI Search';
 const edge = (target: string, index = 0) => ({ node: target, type: 'main', index });
@@ -90,6 +93,12 @@ function verifySearchBranches(
 			}
 			if (operation === 'highlightPdf') {
 				expect(node(name)?.parameters).not.toHaveProperty('searches');
+			}
+			if (operation === 'redactionPreview') {
+				expect(node(name)?.parameters).not.toHaveProperty('redactions');
+				expect(node(name)?.parameters.options).toMatchObject({
+					redactionPadding: '{"top":4,"right":0,"bottom":4,"left":0}',
+				});
 			}
 			const find = node(findMatches);
 			expect(find).toMatchObject({
