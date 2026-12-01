@@ -59,6 +59,12 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
 - Commit each new endpoint or independently reviewable behavior as a separate, human-understandable change with its tests. Group tightly coupled fields when splitting would leave an incoherent intermediate state. Before every commit, inspect the staged file list and staged diff and follow the repository's commit-message rules.
 - Run build, lint, and unit/API-contract tests. Keep quota-consuming live API checks separate from static validation. Report any live checks that could not be run.
 - After all identified API discrepancies are implemented, update root `.pdfrest-openapi-version` to the fetched `info.version` and commit the changed review baseline. If an API discrepancy remains unimplemented, leave the marker unchanged and report the blocker. A deferred CI test branch alone does not block the version update; describe that coverage gap explicitly.
+- Finish each completed implementation sync with a separate development version
+  bump commit for `package.json` and `package-lock.json`. Choose the bump
+  using the [versioning policy](../../../docs/ci.md#versioning-policy) and run
+  `npm version <next-version> --no-git-tag-version --ignore-scripts`.
+  Verify that the manifest, lockfile, and lockfile root package agree.
+  GitHub Release tags determine the published version.
 
 ## CI workflow coverage
 
@@ -75,4 +81,4 @@ run, troubleshoot, or release through CI.
 
 Verify exact allowed top-level keys and render the workflow with the integration renderer. If API-response metadata needs cleanup, use `sanitize-n8n-workflow-export`. Do not treat the published-package scan as a test of these unpublished changes.
 
-Finish with the reviewed spec version, implemented features, ordered commits, validation results, and any deferred CI branches or unresolved API discrepancies.
+Finish with the reviewed spec version, package development version, implemented features, ordered commits, validation results, and any deferred CI branches or unresolved API discrepancies.
