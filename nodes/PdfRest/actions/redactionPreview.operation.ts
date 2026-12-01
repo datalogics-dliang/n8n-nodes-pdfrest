@@ -217,7 +217,7 @@ export const redactionPreviewDescription: INodeProperties[] = [
 				default: JSON.stringify(paddingExample, null, 2),
 				description:
 					'Extra space around each redaction box in PDF points, where 72 points equal one inch',
-				hint: 'Use top, right, bottom, or left to expand a box. Check the preview before applying redactions. <a href="https://pdfrest.com/apitools/redact-pdf-api/" target="_blank">View examples and parameters</a>.',
+				hint: 'Add extra space around the text you’re redacting. For example, {"left": 4, "right": 4} adds 4 points to the left and right (72 points = 1 inch). <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview.body.redaction_padding/" target="_blank">View examples and parameters</a>.',
 				routing: {
 					send: { type: 'body', property: 'redaction_padding', preSend: [prepareRedactionPadding] },
 				},

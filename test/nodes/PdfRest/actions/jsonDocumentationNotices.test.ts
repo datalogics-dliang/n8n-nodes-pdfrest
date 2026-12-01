@@ -189,6 +189,8 @@ describe('JSON documentation notices', () => {
 		const example = padding.default as string;
 		expect(example).toContain('\n  ');
 		expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
-		expect(padding.hint).toContain('href="https://pdfrest.com/apitools/redact-pdf-api/"');
+		expect(padding.hint).toContain(
+			'href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview.body.redaction_padding/"',
+		);
 	});
 });
