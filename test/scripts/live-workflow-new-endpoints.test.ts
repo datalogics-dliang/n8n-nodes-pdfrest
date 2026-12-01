@@ -34,6 +34,17 @@ function connects(workflow: Workflow, source: string, target: string, output = 0
 }
 
 describe.each(workflows)('%s live workflow', (_, workflow, merge, postscriptInput) => {
+	it('requests 144 DPI and CMYK for rasterization', () => {
+		const rasterize = node(workflow, 'Rasterize PDF');
+		expect(rasterize.parameters).toMatchObject({
+			operation: 'rasterize',
+			options: { resolution: 144, colorModel: 'cmyk' },
+		});
+		expect(rasterize.onError).toBe('continueErrorOutput');
+		connects(workflow, 'Rasterize PDF', 'Record Rasterize PDF Result');
+		connects(workflow, 'Rasterize PDF', 'Record Rasterize PDF Result', 1);
+	});
+
 	it('converts a PDF to PostScript and reports the branch outcome', () => {
 		const conversion = node(workflow, 'Convert PDF to PostScript');
 		expect(conversion.parameters.operation).toBe('convertPostscript');
