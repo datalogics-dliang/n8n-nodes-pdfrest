@@ -3562,7 +3562,7 @@
       "typeVersion": 1,
       "position": [
         432,
-        11952
+        12336
       ],
       "id": "a7a1785a-15d7-4448-a04c-93181f2d3a35",
       "name": "Find Matches for Replacement",
@@ -3593,7 +3593,7 @@
       "typeVersion": 1,
       "position": [
         656,
-        11952
+        12336
       ],
       "id": "ea8d3e79-ab73-443f-b60d-cb35e0abc8af",
       "name": "Replace PDF Text",
@@ -3616,7 +3616,7 @@
       "typeVersion": 3.5,
       "position": [
         880,
-        11952
+        12336
       ],
       "id": "30611226-f173-4c59-9e8e-e650fc38ca91",
       "name": "Record Replace PDF Text Result"
@@ -3638,7 +3638,7 @@
       "typeVersion": 1,
       "position": [
         432,
-        12336
+        11952
       ],
       "id": "4fdaa3b9-c05c-43a1-91b3-5354b061662d",
       "name": "Replace PDF Text Using Search Rules",
@@ -3661,7 +3661,7 @@
       "typeVersion": 3.5,
       "position": [
         880,
-        12336
+        11952
       ],
       "id": "6330e0b7-4ca8-49dc-b70e-3c9cc366f3b6",
       "name": "Record Replace PDF Text Using Search Rules Result"
@@ -3719,7 +3719,7 @@
       "typeVersion": 3.5,
       "position": [
         656,
-        12080
+        12464
       ],
       "id": "82164a9b-40ae-4300-a521-54d0be028bb6",
       "name": "Record Replace PDF Text Skipped After Shared Upload Failure"
@@ -3734,7 +3734,7 @@
       "typeVersion": 3.5,
       "position": [
         656,
-        12464
+        12080
       ],
       "id": "44305029-723e-45e0-a6af-7f2a24234096",
       "name": "Record Replace PDF Text Using Search Rules Skipped After Shared Upload Failure"
