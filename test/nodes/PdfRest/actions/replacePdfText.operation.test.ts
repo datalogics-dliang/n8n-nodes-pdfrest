@@ -47,6 +47,42 @@ describe('Replace PDF Text operation', () => {
 		});
 	});
 
+	it('orders the three selection notices and offers the six API layout modes', () => {
+		const selectionsMode = replacePdfTextDescription.filter((field) =>
+			field.displayOptions?.show?.matchSource?.includes('selections'),
+		);
+		expect(selectionsMode.map(({ name }) => name)).toEqual([
+			'selectionInputNotice',
+			'replacementText',
+			'layoutMode',
+			'selectionOverridesNotice',
+			'selections',
+			'selectionsNotice',
+		]);
+		const sourceIndex = replacePdfTextDescription.findIndex(({ name }) => name === 'matchSource');
+		expect(replacePdfTextDescription[sourceIndex + 1]).toMatchObject({
+			type: 'notice',
+			displayName:
+				'Connect a previous Search PDF or AI Search PDF node and use the same PDF you searched.',
+		});
+		expect(field('selectionOverridesNotice')).toMatchObject({
+			type: 'notice',
+			displayName: expect.stringContaining(
+				'<ul><li>Copy the matches list directly into Selections and add "replacement" and/or "layout_mode" per match, or</li><li>Use Split Out, Edit Fields, and Aggregate nodes to pass back one array into Selections.</li></ul>',
+			),
+		});
+		expect(field('layoutMode')).toMatchObject({
+			type: 'options',
+			default: 'reflow',
+			hint: 'Use this field to set the layout mode when replacing all selected text',
+		});
+		expect(field('layoutMode')?.options).toEqual(
+			['clip', 'overwrite', 'reflow', 'reject', 'shrink_to_fit', 'wrap'].map((value) =>
+				expect.objectContaining({ value, description: expect.stringMatching(/\S/) }),
+			),
+		);
+	});
+
 	it('retains the legacy option in saved selections', () => {
 		const options = field('options')!.options as INodeProperties[];
 		expect(options.find(({ name }) => name === 'replacementText')?.type).toBe('hidden');
@@ -115,27 +151,28 @@ describe('Replace PDF Text operation', () => {
 			expect(
 				await prepareSelections(selections, {
 					replacementText: 'Approved',
-					'options.layoutMode': 'shrink_to_fit',
+					layoutMode: 'shrink_to_fit',
 				}),
 			).toEqual({ selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected });
 		});
 
-		it('preserves a saved selection object and leaves the API layout default in effect', async () => {
+		it('preserves a saved selection object and defaults to reflow', async () => {
 			const selections = { matches: [{ ...match, replacement: '' }] };
+			const expected = { matches: [{ ...match, replacement: '', layout_mode: 'reflow' }] };
 			expect(await prepareSelections(JSON.stringify(selections))).toEqual({
-				selections: inputType === 'inputFile' ? JSON.stringify(selections) : selections,
+				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
 			});
 		});
 
 		it('converts two double quotes in Replacement Text to an explicit deletion', async () => {
-			const expected = { matches: [{ ...match, replacement: '' }] };
+			const expected = { matches: [{ ...match, replacement: '', layout_mode: 'reflow' }] };
 			expect(await prepareSelections([match], { replacementText: '""' })).toEqual({
 				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
 			});
 		});
 
 		it('continues using the original replacement from a saved optional field', async () => {
-			const expected = { matches: [{ ...match, replacement: '' }] };
+			const expected = { matches: [{ ...match, replacement: '', layout_mode: 'reflow' }] };
 			expect(await prepareSelections([match], { 'options.replacementText': '' })).toEqual({
 				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
 			});
@@ -146,7 +183,7 @@ describe('Replace PDF Text operation', () => {
 				{ ...match, replacement: 'First' },
 				{ ...match, replacement: '""' },
 			];
-			const expected = { matches };
+			const expected = { matches: matches.map((match) => ({ ...match, layout_mode: 'reflow' })) };
 			expect(await prepareSelections(matches, { replacementText: '' })).toEqual({
 				selections: inputType === 'inputFile' ? JSON.stringify(expected) : expected,
 			});

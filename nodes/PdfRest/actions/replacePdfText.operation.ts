@@ -17,6 +17,9 @@ import {
 } from '../helpers/searchModify';
 
 const operation = 'replacePdfText';
+const selectedMatchDisplayOptions = {
+	show: { operation: [operation], matchSource: ['selections'] },
+};
 
 function applyReplacementDefaults(
 	this: IExecuteSingleFunctions,
@@ -35,7 +38,7 @@ function applyReplacementDefaults(
 	} else if (replacementText === '""') {
 		replacementDefault = '';
 	}
-	const layoutMode = this.getNodeParameter('options.layoutMode', '');
+	const layoutMode = this.getNodeParameter('layoutMode', 'reflow');
 	const matches = selections.matches.map((match, index) => {
 		if (match === null || typeof match !== 'object' || Array.isArray(match)) {
 			throw new NodeOperationError(this.getNode(), `Match ${index + 1} must be an object.`);
@@ -57,44 +60,6 @@ function applyReplacementDefaults(
 	return { ...selections, matches };
 }
 
-const selectedMatchOptions: INodeProperties[] = [
-	{
-		displayName: 'Layout Mode',
-		name: 'layoutMode',
-		type: 'options',
-		default: 'reflow',
-		description: 'How replacement text fits for matches without their own layout mode',
-		displayOptions: { show: { '/matchSource': ['selections'] } },
-		options: [
-			{ name: 'Clip', value: 'clip', description: 'Keep the part of the new text that fits' },
-			{
-				name: 'Overwrite',
-				value: 'overwrite',
-				description: 'Allow the replacement to overwrite following text',
-			},
-			{ name: 'Reflow', value: 'reflow', description: 'Rearrange surrounding text to make room' },
-			{ name: 'Reject', value: 'reject', description: 'Fail if the new text does not fit' },
-			{
-				name: 'Shrink to Fit',
-				value: 'shrink_to_fit',
-				description: 'Reduce the font size when needed',
-			},
-			{
-				name: 'Wrap',
-				value: 'wrap',
-				description: 'Continue onto additional lines if there is room',
-			},
-		],
-	},
-	{
-		displayName: 'Legacy Replacement Text',
-		name: 'replacementText',
-		type: 'hidden',
-		default: '',
-		displayOptions: { show: { '/matchSource': ['selections'] } },
-	},
-];
-
 export const replacePdfTextOperation = createResourceIdOperation({
 	name: 'Replace PDF Text',
 	value: operation,
@@ -103,9 +68,29 @@ export const replacePdfTextOperation = createResourceIdOperation({
 	path: '/pdf-with-replaced-text',
 });
 
+const [selectionsField, selectionsNotice] = createSearchSelectionFields({
+	example: searchSelectionsExample,
+	defaultExpression: '={{ $json.matches }}',
+	description:
+		'Unmasked matches from the same PDF, with optional replacement text and layout for each match',
+	formatNotice: (documentationLink) => `Selections documentation: ${documentationLink}`,
+	documentationUrl:
+		'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text/',
+	show: selectedMatchDisplayOptions.show,
+	transform: applyReplacementDefaults,
+});
+
 export const replacePdfTextDescription: INodeProperties[] = [
 	createSearchResourceIdField(operation),
 	createMatchSourceField(operation),
+	{
+		displayName:
+			'Connect a previous Search PDF or AI Search PDF node and use the same PDF you searched.',
+		name: 'selectionInputNotice',
+		type: 'notice',
+		default: '',
+		displayOptions: selectedMatchDisplayOptions,
+	},
 	...createSearchJsonFields({
 		displayName: 'Replacements',
 		name: 'replacements',
@@ -132,18 +117,6 @@ export const replacePdfTextDescription: INodeProperties[] = [
 			return undefined;
 		},
 	}),
-	...createSearchSelectionFields({
-		example: searchSelectionsExample,
-		defaultExpression: '={{ $json.matches }}',
-		description:
-			'Unmasked matches from the same PDF, with optional replacement text and layout for each match',
-		formatNotice: (documentationLink) =>
-			`Connect Search PDF or AI Search PDF and use the same PDF you searched. Enter Replacement Text to use the same text for every match without its own replacement. To override replacement or layout_mode per match, copy the matches list into Selections and edit it, or use Split Out, Edit Fields, and Aggregate to pass back one array. ${documentationLink}`,
-		documentationUrl:
-			'https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/replace-pdf-text/POST/pdf-with-replaced-text/',
-		show: { operation: [operation], matchSource: ['selections'] },
-		transform: applyReplacementDefaults,
-	}),
 	{
 		displayName: 'Replacement Text',
 		name: 'replacementText',
@@ -151,11 +124,72 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. Updated project name',
 		description: 'The text to use for every match that has no replacement of its own',
-		hint: 'Leave blank to use the replacements from Selections. Enter text to use it for any match without its own replacement. Enter two double quotes ("") to remove the matched text wherever a match has no replacement.',
-		displayOptions: { show: { operation: [operation], matchSource: ['selections'] } },
+		hint: 'Use this field to replace all selected text. Enter two double quotes ("") to remove all selected text.',
+		displayOptions: selectedMatchDisplayOptions,
 	},
+	{
+		displayName: 'Layout Mode',
+		name: 'layoutMode',
+		type: 'options',
+		default: 'reflow',
+		description: 'How replacement text fits for matches without their own layout mode',
+		hint: 'Use this field to set the layout mode when replacing all selected text',
+		displayOptions: selectedMatchDisplayOptions,
+		options: [
+			{
+				name: 'Clip',
+				value: 'clip',
+				description: 'Keep the original font size and cut off text that does not fit',
+			},
+			{
+				name: 'Overwrite',
+				value: 'overwrite',
+				description: 'Allow the replacement to overwrite following text in the same text block',
+			},
+			{
+				name: 'Reflow',
+				value: 'reflow',
+				description:
+					'Rearrange text within the same block to make room without overlapping other content',
+			},
+			{
+				name: 'Reject',
+				value: 'reject',
+				description:
+					'Keep the original font size and fail if the complete replacement does not fit',
+			},
+			{
+				name: 'Shrink to Fit',
+				value: 'shrink_to_fit',
+				description:
+					'Reduce the font size as needed and fail if it must go below half the original size',
+			},
+			{
+				name: 'Wrap',
+				value: 'wrap',
+				description:
+					'Continue onto empty lines when there is room, while leaving the surrounding text in place',
+			},
+		],
+	},
+	{
+		displayName:
+			'If you need to customize Replacement Text or Layout Mode per match:<ul><li>Copy the matches list directly into Selections and add "replacement" and/or "layout_mode" per match, or</li><li>Use Split Out, Edit Fields, and Aggregate nodes to pass back one array into Selections.</li></ul>',
+		name: 'selectionOverridesNotice',
+		type: 'notice',
+		default: '',
+		displayOptions: selectedMatchDisplayOptions,
+	},
+	selectionsField,
+	selectionsNotice,
 	createSearchModifyOptions(operation, [
-		...selectedMatchOptions,
+		{
+			displayName: 'Legacy Replacement Text',
+			name: 'replacementText',
+			type: 'hidden',
+			default: '',
+			displayOptions: { show: { '/matchSource': ['selections'] } },
+		},
 		createSearchOutputNameField(
 			'The name of the modified PDF without an extension',
 			'e.g. updated-document',
