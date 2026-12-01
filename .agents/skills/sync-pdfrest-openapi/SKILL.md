@@ -25,11 +25,11 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   Use the field's `placeholder` for a short example that fits the supported
   format, such as a page range or a filename stem. Keep functional defaults
   as specified and use a description or hint for essential instructions.
-- For every new JSON field, follow schema references to its OpenAPI example
-  and use that exact value as the field's initial default when the user selects
-  it. Format the default as multiline JSON with two-space indentation, such
-  as `JSON.stringify(example, null, 2)`, and preserve the example's values.
-  If the specification has no example, report the gap.
+- Use the OpenAPI example as the default for a new JSON field, subject to
+  the Selections exception below. Follow schema references to find the
+  example, preserve its values, and format it as multiline JSON with
+  two-space indentation, such as `JSON.stringify(example, null, 2)`. If the
+  specification has no example, report the gap.
 - Add a documentation notice immediately after each new required JSON field
   and give it the same visibility conditions as the field. The default
   notice format uses the field's display name followed by
@@ -38,11 +38,15 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
 - When a new tool accepts selections from Search PDF or AI Search PDF, use
   the shared selection field factory. Accept both the upstream `matches`
   array and an object with a `matches` array, and wrap a bare array before
-  sending it to pdfRest. For these Selections notices, lead with instructions
-  for using matches from either search tool with the same PDF. Give a working
-  expression, such as `{{ $json.matches }}`, and show how to add any required
-  per-match fields, such as replacement text. Follow the instructions with
-  the **Learn how to build the object** link inline. Test both input shapes.
+  sending it to pdfRest. When the node can use the matches directly, prefill
+  Selections in **Use Existing Matches** mode with `={{ $json.matches }}` in
+  the descriptor. Keep the notice short. Tell users to connect Search PDF
+  or AI Search PDF and use the same PDF they searched. When users must
+  supply extra values per match, such as in Replace PDF Text, keep the
+  OpenAPI example as the default and explain what to add. End both notice
+  variants with the **Learn how to build the object** link inline. Test both
+  input shapes and verify that the prefill resolves from incoming matches
+  and preserves saved selections.
 - Use any supplied field-to-URL mapping exactly. For unmapped fields, prefer
   verified field documentation, followed by the official endpoint reference
   or tool page that covers the parameter. Test the default formatting,
