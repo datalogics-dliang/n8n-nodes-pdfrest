@@ -4,7 +4,11 @@ import { addImageDescription } from '../../../../nodes/PdfRest/actions/addImage.
 import { addShapesDescription } from '../../../../nodes/PdfRest/actions/addShapes.operation';
 import { addTablesDescription } from '../../../../nodes/PdfRest/actions/addTables.operation';
 import { addTextDescription } from '../../../../nodes/PdfRest/actions/addText.operation';
+import { aiSearchPdfDescription } from '../../../../nodes/PdfRest/actions/aiSearchPdf.operation';
+import { highlightPdfDescription } from '../../../../nodes/PdfRest/actions/highlightPdf.operation';
 import { redactionPreviewDescription } from '../../../../nodes/PdfRest/actions/redactionPreview.operation';
+import { replacePdfTextDescription } from '../../../../nodes/PdfRest/actions/replacePdfText.operation';
+import { searchPdfDescription } from '../../../../nodes/PdfRest/actions/searchPdf.operation';
 import { setPageBoxesDescription } from '../../../../nodes/PdfRest/actions/setPageBoxes.operation';
 import { signDescription } from '../../../../nodes/PdfRest/actions/sign.operation';
 
@@ -108,4 +112,47 @@ describe('JSON documentation notices', () => {
 			expect(optionalFieldNames).not.toContain(noticeName);
 		},
 	);
+
+	it.each([
+		['Search PDF', searchPdfDescription, ['searches'], 'search-pdf'],
+		['AI Search PDF', aiSearchPdfDescription, ['searches'], 'ai-search-pdf'],
+		['Highlight PDF Text', highlightPdfDescription, ['searches', 'selections'], 'highlight-pdf'],
+		[
+			'Replace PDF Text',
+			replacePdfTextDescription,
+			['replacements', 'selections'],
+			'replace-pdf-text',
+		],
+		['Redaction Preview', redactionPreviewDescription, ['selections'], 'redact-pdf-api'],
+	] as const)(
+		'links %s JSON fields beside their formatted defaults',
+		(_tool, description, names, slug) => {
+			for (const name of names) {
+				const index = description.findIndex((field) => field.name === name);
+				expect(index).toBeGreaterThanOrEqual(0);
+				const field = description[index];
+				const example = field.default as string;
+				expect(field.type).toBe('json');
+				expect(example).toContain('\n  ');
+				expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
+				expect(description[index + 1]).toMatchObject({
+					name: `${name}Notice`,
+					type: 'notice',
+					displayOptions: field.displayOptions,
+				});
+				expect(description[index + 1].displayName).toContain(
+					`href="https://pdfrest.com/apitools/${slug}/"`,
+				);
+			}
+		},
+	);
+
+	it('links to redaction padding documentation from the optional field hint', () => {
+		const options = redactionPreviewDescription.find(({ name }) => name === 'options')?.options;
+		const padding = options?.find(({ name }) => name === 'redactionPadding') as INodeProperties;
+		const example = padding.default as string;
+		expect(example).toContain('\n  ');
+		expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
+		expect(padding.hint).toContain('href="https://pdfrest.com/apitools/redact-pdf-api/"');
+	});
 });

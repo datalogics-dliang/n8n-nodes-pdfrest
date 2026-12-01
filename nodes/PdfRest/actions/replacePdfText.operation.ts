@@ -2,7 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 import { createResourceIdOperation } from '../helpers/resourceId';
 import {
 	createMatchSourceField,
-	createSearchJsonField,
+	createSearchJsonFields,
 	createSearchModifyOptions,
 	createSearchOutputNameField,
 	createSearchPagesField,
@@ -10,6 +10,7 @@ import {
 } from '../helpers/searchModify';
 
 const operation = 'replacePdfText';
+const documentationUrl = 'https://pdfrest.com/apitools/replace-pdf-text/';
 
 export const replacePdfTextOperation = createResourceIdOperation({
 	name: 'Replace PDF Text',
@@ -22,7 +23,7 @@ export const replacePdfTextOperation = createResourceIdOperation({
 export const replacePdfTextDescription: INodeProperties[] = [
 	createSearchResourceIdField(operation),
 	createMatchSourceField(operation),
-	createSearchJsonField({
+	...createSearchJsonFields({
 		displayName: 'Replacements',
 		name: 'replacements',
 		example: [
@@ -33,6 +34,7 @@ export const replacePdfTextDescription: INodeProperties[] = [
 			},
 		],
 		description: 'Find-and-replace rules with optional page ranges and layout modes',
+		documentationUrl,
 		show: { operation: [operation], matchSource: ['findText'] },
 		validate: (value, body) => {
 			if (
@@ -46,7 +48,7 @@ export const replacePdfTextDescription: INodeProperties[] = [
 			return undefined;
 		},
 	}),
-	createSearchJsonField({
+	...createSearchJsonFields({
 		displayName: 'Selections',
 		name: 'selections',
 		example: {
@@ -61,6 +63,7 @@ export const replacePdfTextDescription: INodeProperties[] = [
 		},
 		description:
 			'Unmasked search results with replacement text added to each retained match. Use an empty string to remove text.',
+		documentationUrl,
 		show: { operation: [operation], matchSource: ['selections'] },
 	}),
 	createSearchModifyOptions(operation, [

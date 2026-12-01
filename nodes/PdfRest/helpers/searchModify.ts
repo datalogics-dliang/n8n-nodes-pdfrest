@@ -13,20 +13,22 @@ interface StructuredField {
 	name: string;
 	example: IDataObject | IDataObject[];
 	description: string;
+	documentationUrl: string;
 	show: NonNullable<INodeProperties['displayOptions']>['show'];
 	wrapArrayAs?: string;
 	validate?: (value: IDataObject | IDataObject[], body: IDataObject) => string | undefined;
 }
 
-export function createSearchJsonField({
+export function createSearchJsonFields({
 	displayName,
 	name,
 	example,
 	description,
+	documentationUrl,
 	show,
 	wrapArrayAs,
 	validate,
-}: StructuredField): INodeProperties {
+}: StructuredField): INodeProperties[] {
 	const isArray = Array.isArray(example);
 	const prepare: PreSendAction = async function (request) {
 		const body = { ...(request.body as IDataObject) };
@@ -64,16 +66,26 @@ export function createSearchJsonField({
 		return request;
 	};
 
-	return {
-		displayName,
-		name,
-		type: 'json',
-		required: true,
-		default: JSON.stringify(example, null, 2),
-		description,
-		displayOptions: { show },
-		routing: { send: { type: 'body', property: name, preSend: [prepare] } },
-	};
+	const displayOptions = { show };
+	return [
+		{
+			displayName,
+			name,
+			type: 'json',
+			required: true,
+			default: JSON.stringify(example, null, 2),
+			description,
+			displayOptions,
+			routing: { send: { type: 'body', property: name, preSend: [prepare] } },
+		},
+		{
+			displayName: `${displayName} documentation: <a href="${documentationUrl}" target="_blank">View examples and parameters</a>`,
+			name: `${name}Notice`,
+			type: 'notice',
+			default: '',
+			displayOptions,
+		},
+	];
 }
 
 export function createSearchResourceIdField(operation: string): INodeProperties {

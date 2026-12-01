@@ -3,7 +3,7 @@ import { createHexColorToRgbPreSend } from '../helpers/color';
 import { createResourceIdOperation } from '../helpers/resourceId';
 import {
 	createMatchSourceField,
-	createSearchJsonField,
+	createSearchJsonFields,
 	createSearchModifyOptions,
 	createSearchOutputNameField,
 	createSearchPagesField,
@@ -12,6 +12,7 @@ import {
 } from '../helpers/searchModify';
 
 const operation = 'highlightPdf';
+const documentationUrl = 'https://pdfrest.com/apitools/highlight-pdf/';
 
 export const highlightPdfOperation = createResourceIdOperation({
 	name: 'Highlight PDF Text',
@@ -88,19 +89,21 @@ const annotationFields: INodeProperties[] = [
 export const highlightPdfDescription: INodeProperties[] = [
 	createSearchResourceIdField(operation),
 	createMatchSourceField(operation),
-	createSearchJsonField({
+	...createSearchJsonFields({
 		displayName: 'Searches',
 		name: 'searches',
 		example: [{ type: 'literal', value: 'Project Aurora' }],
 		description:
 			'Search definitions with a literal, regex, or preset type, a value, and optional content scope',
+		documentationUrl,
 		show: { operation: [operation], matchSource: ['findText'] },
 	}),
-	createSearchJsonField({
+	...createSearchJsonFields({
 		displayName: 'Selections',
 		name: 'selections',
 		example: searchSelectionsExample,
 		description: 'Search results containing the matches to highlight in the original PDF',
+		documentationUrl,
 		show: { operation: [operation], matchSource: ['selections'] },
 	}),
 	createSearchModifyOptions(operation, [

@@ -2,7 +2,7 @@ import type { IDataObject, INodeProperties } from 'n8n-workflow';
 import { createOperationOutputDownloadFields } from '../helpers/outputDownload';
 import { createResourceIdOperation } from '../helpers/resourceId';
 import {
-	createSearchJsonField,
+	createSearchJsonFields,
 	createSearchModifyOptions,
 	createSearchOutputNameField,
 	createSearchPagesField,
@@ -21,6 +21,7 @@ export function createPdfSearchDescription(
 	operation: string,
 	example: IDataObject[],
 	description: string,
+	documentationUrl: string,
 ): INodeProperties[] {
 	const output = createSearchOutputNameField(
 		'The name of the generated JSON file without an extension',
@@ -29,11 +30,12 @@ export function createPdfSearchDescription(
 	const [download, outputField] = createOperationOutputDownloadFields(operation);
 	return [
 		createSearchResourceIdField(operation),
-		createSearchJsonField({
+		...createSearchJsonFields({
 			displayName: 'Searches',
 			name: 'searches',
 			example,
 			description,
+			documentationUrl,
 			show: { operation: [operation] },
 		}),
 		createSearchModifyOptions(operation, [
@@ -64,4 +66,5 @@ export const searchPdfDescription = createPdfSearchDescription(
 	'searchPdf',
 	[{ type: 'literal', value: 'Project Aurora' }],
 	'Search definitions with a literal, regex, or preset type, a value, and optional content scope',
+	'https://pdfrest.com/apitools/search-pdf/',
 );

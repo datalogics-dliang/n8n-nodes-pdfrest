@@ -35,5 +35,6 @@ export const aiSearchPdfDescription = [
 		'aiSearchPdf',
 		[{ type: 'ai_preset', value: 'person_name' }],
 		'Search definitions with an AI preset or prompt type, a value, and optional content scope',
+		'https://pdfrest.com/apitools/ai-search-pdf/',
 	),
 ];
