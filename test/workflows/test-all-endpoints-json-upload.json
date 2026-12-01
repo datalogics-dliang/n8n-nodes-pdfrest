@@ -3866,7 +3866,7 @@
       "typeVersion": 3.5,
       "position": [
         656,
-        12464
+        12528
       ],
       "id": "82164a9b-40ae-4300-a521-54d0be028bb6",
       "name": "Record Replace PDF Text Skipped After Shared Upload Failure"
@@ -3896,7 +3896,7 @@
       "typeVersion": 3.5,
       "position": [
         656,
-        12848
+        12912
       ],
       "id": "cf51b733-fa19-4743-9617-83421913dcbf",
       "name": "Record Highlight PDF Text Using Existing Matches Skipped After Shared Upload Failure"
@@ -3911,7 +3911,7 @@
       "typeVersion": 3.5,
       "position": [
         656,
-        13232
+        13296
       ],
       "id": "3c2e2fcf-c37c-4080-8acd-d3d6ee8fd260",
       "name": "Record Preview Text Redactions Using Existing Matches Skipped After Shared Upload Failure"
