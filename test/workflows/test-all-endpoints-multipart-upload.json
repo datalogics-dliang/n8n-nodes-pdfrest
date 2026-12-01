@@ -3436,7 +3436,95 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "operation": "searchPdf",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        14976
+      ],
+      "id": "1805dd20-c349-4aa1-ba96-814760fe1acb",
+      "name": "Find Matches for Highlighting",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: $json, binary: $('Read/Write Files from Disk').first().binary };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        14976
+      ],
+      "id": "473b860d-7171-4454-8bd0-28fee9ec27f0",
+      "name": "Attach Original PDF to Highlighting Matches",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "highlightPdf",
+        "inputType": "inputFile",
+        "inputFileDataFieldName": "data",
+        "matchSource": "selections",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        14976
+      ],
+      "id": "11b57613-df44-47ed-870a-25069766634c",
+      "name": "Highlight PDF Text Using Existing Matches",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -192,
+        14976
+      ],
+      "id": "9a6ca4bd-ca3a-4e4d-bbd0-298c1e74bbcf",
+      "name": "Record Highlight PDF Text Using Existing Matches Result"
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -3793,6 +3881,11 @@
           },
           {
             "node": "Replace PDF Text Using Search Rules",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Matches for Highlighting",
             "type": "main",
             "index": 0
           }
@@ -6146,6 +6239,71 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 4
+          }
+        ]
+      ]
+    },
+    "Find Matches for Highlighting": {
+      "main": [
+        [
+          {
+            "node": "Attach Original PDF to Highlighting Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Original PDF to Highlighting Matches": {
+      "main": [
+        [
+          {
+            "node": "Highlight PDF Text Using Existing Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Highlight PDF Text Using Existing Matches": {
+      "main": [
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Highlight PDF Text Using Existing Matches Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 5
           }
         ]
       ]

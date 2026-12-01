@@ -14,18 +14,22 @@ type Workflow = {
 };
 
 const replaceUsingRules = 'Replace PDF Text Using Search Rules';
+const highlightUsingMatches = 'Highlight PDF Text Using Existing Matches';
 const cases = [
 	['Search PDF', 'searchPdf', '/search-results'],
 	['AI Search PDF', 'aiSearchPdf', '/ai-search-results'],
 	['Highlight PDF Text', 'highlightPdf', '/pdf-with-highlighted-text'],
 	['Replace PDF Text', 'replacePdfText', '/pdf-with-replaced-text'],
 	[replaceUsingRules, 'replacePdfText', '/pdf-with-replaced-text'],
+	[highlightUsingMatches, 'highlightPdf', '/pdf-with-highlighted-text'],
 ] as const;
 const jsonCases = cases.filter(([, operation]) => operation !== 'aiSearchPdf');
 
 const merge = 'Merge Search and Modification Results';
-const findReplacementMatches = 'Find Matches for Replacement';
-const attachOriginalPdf = 'Attach Original PDF to Replacement Matches';
+const matchPurposes = new Map([
+	['Replace PDF Text', 'Replacement'],
+	[highlightUsingMatches, 'Highlighting'],
+]);
 const readSwornDeclaration = 'Read Sworn Declaration for AI Search';
 const edge = (target: string, index = 0) => ({ node: target, type: 'main', index });
 
@@ -41,23 +45,25 @@ function verifySearchBranches(
 	expect(node(merge)?.parameters.numberInputs).toBe(workflowCases.length);
 	for (const [index, [name, operation, path]] of workflowCases.entries()) {
 		const result = `Record ${name} Result`;
-		const usesReplacementMatches = name === 'Replace PDF Text';
+		const matchPurpose = matchPurposes.get(name);
+		const findMatches = `Find Matches for ${matchPurpose}`;
+		const attachOriginalPdf = `Attach Original PDF to ${matchPurpose} Matches`;
 		expect(node(name)).toMatchObject({
 			onError: 'continueErrorOutput',
 			parameters: {
 				...parameters,
 				operation,
-				...(usesReplacementMatches && parameters.inputType === 'resourceId'
+				...(matchPurpose && parameters.inputType === 'resourceId'
 					? { resourceId: "={{ $('pdfRest').first().json.files[0].id }}" }
 					: {}),
 			},
 		});
 		const branchSource = operation === 'aiSearchPdf' ? readSwornDeclaration : source;
 		expect(workflow.connections[branchSource].main[0]).toContainEqual(
-			edge(usesReplacementMatches ? findReplacementMatches : name),
+			edge(matchPurpose ? findMatches : name),
 		);
 		const search = { type: 'literal', value: 'minutes' };
-		if (operation === 'searchPdf' || operation === 'highlightPdf') {
+		if (operation === 'searchPdf' || (operation === 'highlightPdf' && !matchPurpose)) {
 			expect(JSON.parse(String(node(name)?.parameters.searches))).toEqual([search]);
 		}
 		if (name === replaceUsingRules) {
@@ -70,15 +76,22 @@ function verifySearchBranches(
 			]);
 			expect(node(name)?.parameters).not.toHaveProperty('selections');
 		}
-		if (usesReplacementMatches) {
+		if (matchPurpose) {
 			expect(node(name)?.parameters).toMatchObject({
 				matchSource: 'selections',
-				replacementText: 'time',
-				layoutMode: replacementLayout,
 				selections: '={{ $json.matches }}',
 			});
-			expect(node(name)?.parameters).not.toHaveProperty('replacements');
-			const find = node(findReplacementMatches);
+			if (operation === 'replacePdfText') {
+				expect(node(name)?.parameters).toMatchObject({
+					replacementText: 'time',
+					layoutMode: replacementLayout,
+				});
+				expect(node(name)?.parameters).not.toHaveProperty('replacements');
+			}
+			if (operation === 'highlightPdf') {
+				expect(node(name)?.parameters).not.toHaveProperty('searches');
+			}
+			const find = node(findMatches);
 			expect(find).toMatchObject({
 				onError: 'continueErrorOutput',
 				parameters: {
@@ -90,7 +103,7 @@ function verifySearchBranches(
 			expect(JSON.parse(String(find?.parameters.searches))).toEqual([search]);
 			expect(find?.parameters.options).not.toHaveProperty('outputType');
 			const isMultipart = parameters.inputType === 'inputFile';
-			expect(workflow.connections[findReplacementMatches].main).toEqual([
+			expect(workflow.connections[findMatches].main).toEqual([
 				[edge(isMultipart ? attachOriginalPdf : name)],
 				[edge(result)],
 			]);

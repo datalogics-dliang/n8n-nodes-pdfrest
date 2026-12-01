@@ -3668,7 +3668,80 @@
     },
     {
       "parameters": {
-        "numberInputs": 4
+        "operation": "searchPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        432,
+        12720
+      ],
+      "id": "ff425507-fb49-4bbc-be09-98f77b46590c",
+      "name": "Find Matches for Highlighting",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "highlightPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $('pdfRest').first().json.files[0].id }}",
+        "matchSource": "selections",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        656,
+        12720
+      ],
+      "id": "b437e2ca-aabc-4d7d-a19a-62ce268cba08",
+      "name": "Highlight PDF Text Using Existing Matches",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $input.item.error ? { error: { node: $prevNode.name, details: { name: $input.item.error?.name, message: $input.item.error?.message, description: $input.item.error?.description, httpCode: $input.item.error?.httpCode, itemIndex: $itemIndex, responseMessage: typeof $input.item.error?.context?.data?.error === 'string' ? $input.item.error.context.data.error : undefined } } } : {} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        12720
+      ],
+      "id": "e9c4ab12-6df2-402a-9581-995a609eefb7",
+      "name": "Record Highlight PDF Text Using Existing Matches Result"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
       },
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -3738,6 +3811,21 @@
       ],
       "id": "44305029-723e-45e0-a6af-7f2a24234096",
       "name": "Record Replace PDF Text Using Search Rules Skipped After Shared Upload Failure"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { skipped: { node: \"Highlight PDF Text Using Existing Matches\", blockedBy: $prevNode.name } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        12848
+      ],
+      "id": "cf51b733-fa19-4743-9617-83421913dcbf",
+      "name": "Record Highlight PDF Text Using Existing Matches Skipped After Shared Upload Failure"
     }
   ],
   "connections": {
@@ -6197,6 +6285,11 @@
             "node": "Replace PDF Text Using Search Rules",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Find Matches for Highlighting",
+            "type": "main",
+            "index": 0
           }
         ],
         [
@@ -6397,6 +6490,11 @@
           },
           {
             "node": "Record Replace PDF Text Using Search Rules Skipped After Shared Upload Failure",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Skipped After Shared Upload Failure",
             "type": "main",
             "index": 0
           }
@@ -6666,6 +6764,53 @@
         ]
       ]
     },
+    "Find Matches for Highlighting": {
+      "main": [
+        [
+          {
+            "node": "Highlight PDF Text Using Existing Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Highlight PDF Text Using Existing Matches": {
+      "main": [
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Highlight PDF Text Using Existing Matches Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Highlight PDF Text Using Existing Matches Result": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
     "Merge Search and Modification Results": {
       "main": [
         [
@@ -6717,6 +6862,17 @@
             "node": "Merge Search and Modification Results",
             "type": "main",
             "index": 3
+          }
+        ]
+      ]
+    },
+    "Record Highlight PDF Text Using Existing Matches Skipped After Shared Upload Failure": {
+      "main": [
+        [
+          {
+            "node": "Merge Search and Modification Results",
+            "type": "main",
+            "index": 4
           }
         ]
       ]
