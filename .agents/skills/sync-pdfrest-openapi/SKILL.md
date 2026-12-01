@@ -31,16 +31,18 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   as `JSON.stringify(example, null, 2)`, and preserve the example's values.
   If the specification has no example, report the gap.
 - Add a documentation notice immediately after each new required JSON field
-  and give it the same visibility conditions as the field. Match the
-  existing notice format with the field's display name followed by
+  and give it the same visibility conditions as the field. The default
+  notice format uses the field's display name followed by
   `documentation:` and the link text **Learn how to build the object**.
   For a JSON field inside Optional Fields, put the link in the field's hint.
 - When a new tool accepts selections from Search PDF or AI Search PDF, use
   the shared selection field factory. Accept both the upstream `matches`
   array and an object with a `matches` array, and wrap a bare array before
-  sending it to pdfRest. In the notice, name both search tools and explain
-  how to pass their matches with the same PDF. Show how to add any required
-  per-match fields, such as replacement text, and test both input shapes.
+  sending it to pdfRest. For these Selections notices, lead with instructions
+  for using matches from either search tool with the same PDF. Give a working
+  expression, such as `{{ $json.matches }}`, and show how to add any required
+  per-match fields, such as replacement text. Follow the instructions with
+  the **Learn how to build the object** link inline. Test both input shapes.
 - Use any supplied field-to-URL mapping exactly. For unmapped fields, prefer
   verified field documentation, followed by the official endpoint reference
   or tool page that covers the parameter. Test the default formatting,
