@@ -75,6 +75,12 @@ reviews a newer revision. This is a review baseline, not a claim that the node
 implements every endpoint or option in that revision. Describe any remaining
 gaps in the pull request.
 
+For manual review of a batch API sync, look in [`test/workflows/`](test/workflows/)
+for a file named `pdfrest-<previous>-to-<current>-<short-topic>.json`. Import
+it into the local n8n editor with **Import from File**, select your pdfRest API
+credential, and run the branches you want to check. The version range refers
+to the pdfRest OpenAPI revisions covered by the sync.
+
 ## Implementation Expectations
 
 - Prefer n8n's declarative node style when it supports the operation.

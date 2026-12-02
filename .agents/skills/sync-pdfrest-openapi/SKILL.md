@@ -81,4 +81,25 @@ run, troubleshoot, or release through CI.
 
 Verify exact allowed top-level keys and render the workflow with the integration renderer. If API-response metadata needs cleanup, use `sanitize-n8n-workflow-export`. Do not treat the published-package scan as a test of these unpublished changes.
 
+## Focused workflow for manual review
+
+When a batch OpenAPI sync updates the all-endpoint CI workflow definitions,
+also commit a separate n8n workflow definition for manual testing under
+`test/workflows/`. Use `pdfrest-<previous>-to-<current>-<short-topic>.json`.
+Use the pre-sync `.pdfrest-openapi-version` and the reviewed OpenAPI
+`info.version` for the two versions.
+
+Extract the branches that exercise the new or changed behavior. Keep the
+manual trigger, sample inputs, and upstream nodes those branches need to run.
+Reuse configured sample values and keep related steps connected. Leave out
+unrelated operations and CI-only result collectors, diagnostics, and Merge
+barriers. Let operation errors surface in the editor. Use the JSON upload
+path where it covers the behavior and include file inputs where the change
+specifically needs them.
+
+Check the workflow definition against the allowed top-level keys and verify
+that its connections and expressions resolve within the extracted workflow.
+In the reviewer handoff, link the focused file and note any sample files or
+credential setup it needs.
+
 Finish with the reviewed spec version, package development version, implemented features, ordered commits, validation results, and any deferred CI branches or unresolved API discrepancies.
