@@ -33,7 +33,7 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
 - Add a documentation notice immediately after each new required JSON field
   and give it the same visibility conditions as the field. The default
   notice format uses the field's display name followed by
-  `documentation:` and the link text **Learn how to build the object**.
+  `documentation:`. Use **Learn how to build the object here.** as the link text.
   For a JSON field inside Optional Fields, put the link in the field's hint.
 - When a new tool accepts selections from Search PDF or AI Search PDF, use
   the shared selection field factory. Accept both the upstream `matches`
@@ -46,7 +46,7 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
   match, as in Replace PDF Text. Preserve values users supply per match,
   including an explicit empty string where the API gives it meaning. Explain
   per-match overrides in the notice. End the notice with the
-  **Learn how to build the object** link inline. Test both input shapes and
+  **Learn how to build the object here.** link inline. Test both input shapes and
   verify that the prefill resolves from incoming matches and preserves
   saved selections.
 - Use any supplied field-to-URL mapping exactly. For unmapped fields, prefer
