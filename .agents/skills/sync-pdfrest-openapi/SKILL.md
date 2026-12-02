@@ -93,9 +93,12 @@ Extract the branches that exercise the new or changed behavior. Keep the
 manual trigger, sample inputs, and upstream nodes those branches need to run.
 Reuse configured sample values and keep related steps connected. Leave out
 unrelated operations and CI-only result collectors, diagnostics, and Merge
-barriers. Let operation errors surface in the editor. Use the JSON upload
-path where it covers the behavior and include file inputs where the change
-specifically needs them.
+barriers. Let operation errors surface in the editor.
+
+Prioritize the JSON upload flow. Use an uploaded resource ID for each branch
+that can exercise the new behavior that way. Add a multipart upload branch
+only when it is the sole way to test the new behavior manually, such as a
+feature that specifically requires a file upload.
 
 Check the workflow definition against the allowed top-level keys and verify
 that its connections and expressions resolve within the extracted workflow.
