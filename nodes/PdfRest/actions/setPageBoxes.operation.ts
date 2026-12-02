@@ -163,7 +163,7 @@ export const setPageBoxesDescription: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'Page Box Definitions documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/set-page-boxes/POST/pdf-with-page-boxes-set.body.boxes/" target="_blank">Learn how to build the object</a>',
+			'Page Box Definitions documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/set-page-boxes/POST/pdf-with-page-boxes-set.body.boxes/" target="_blank">Learn how to build the object here.</a>',
 		name: 'pageBoxDefinitionsNotice',
 		type: 'notice',
 		default: '',

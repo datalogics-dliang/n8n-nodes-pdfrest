@@ -319,7 +319,7 @@ export const addTextDescription: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'Text Objects documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/add-to-pdf/POST/pdf-with-added-text.body.text_objects/" target="_blank">Learn how to build the object</a>',
+			'Text Objects documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/add-to-pdf/POST/pdf-with-added-text.body.text_objects/" target="_blank">Learn how to build the object here.</a>',
 		name: 'textObjectsNotice',
 		type: 'notice',
 		default: '',

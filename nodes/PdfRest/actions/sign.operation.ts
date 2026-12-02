@@ -385,7 +385,7 @@ export const signDescription: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'Signature Configuration documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/sign-pdf/POST/signed-pdf.body.signature_configuration/" target="_blank">Learn how to build the object</a>',
+			'Signature Configuration documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/sign-pdf/POST/signed-pdf.body.signature_configuration/" target="_blank">Learn how to build the object here.</a>',
 		name: 'signatureConfigurationNotice',
 		type: 'notice',
 		default: '',

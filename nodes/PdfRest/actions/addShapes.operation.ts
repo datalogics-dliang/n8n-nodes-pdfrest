@@ -322,7 +322,7 @@ export const addShapesDescription: INodeProperties[] = [
 	},
 	{
 		displayName:
-			'Shape Objects documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/add-to-pdf/POST/pdf-with-added-shapes.body.shape_objects/" target="_blank">Learn how to build the object</a>',
+			'Shape Objects documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/add-to-pdf/POST/pdf-with-added-shapes.body.shape_objects/" target="_blank">Learn how to build the object here.</a>',
 		name: 'shapeObjectsNotice',
 		type: 'notice',
 		default: '',

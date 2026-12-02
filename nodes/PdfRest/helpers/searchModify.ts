@@ -79,7 +79,7 @@ export function createSearchJsonFields({
 
 	const displayOptions = { show };
 	const defaultValue = defaultExpression ?? JSON.stringify(example, null, 2);
-	const documentationLink = `<a href="${documentationUrl}" target="_blank">Learn how to build the object</a>`;
+	const documentationLink = `<a href="${documentationUrl}" target="_blank">Learn how to build the object here.</a>`;
 	return [
 		{
 			displayName,

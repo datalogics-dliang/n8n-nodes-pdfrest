@@ -101,7 +101,7 @@ describe('JSON documentation notices', () => {
 
 			const notice = description[Math.max(...jsonFieldIndexes) + 1];
 			expect(notice).toMatchObject({
-				displayName: `${label} documentation: <a href="${url}" target="_blank">Learn how to build the object</a>`,
+				displayName: `${label} documentation: <a href="${url}" target="_blank">Learn how to build the object here.</a>`,
 				name: noticeName,
 				type: 'notice',
 				default: '',
@@ -175,7 +175,7 @@ describe('JSON documentation notices', () => {
 			type: 'notice',
 			displayOptions: field.displayOptions,
 		});
-		const link = `<a href="${url}" target="_blank">Learn how to build the object</a>`;
+		const link = `<a href="${url}" target="_blank">Learn how to build the object here.</a>`;
 		if (name === 'selections' && tool !== 'Replace PDF Text') {
 			expect(notice.displayName).toBe(
 				`Connect a previous Search PDF or AI Search PDF node and use the same PDF you searched. ${link}`,
@@ -221,7 +221,7 @@ describe('JSON documentation notices', () => {
 		expect(example).toContain('\n  ');
 		expect(example).toBe(JSON.stringify(JSON.parse(example), null, 2));
 		expect(padding.hint).toContain(
-			'href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview.body.redaction_padding/"',
+			'<a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/redact-pdf/POST/pdf-with-redacted-text-preview.body.redaction_padding/" target="_blank">View examples and parameters here.</a>',
 		);
 	});
 });

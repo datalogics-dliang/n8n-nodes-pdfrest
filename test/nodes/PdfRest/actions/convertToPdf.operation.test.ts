@@ -394,7 +394,7 @@ describe('Convert to PDF operation', () => {
 		expect(getOptionalField('structuredTextOptions')).toMatchObject({
 			displayName: 'Structured Text Options',
 			type: 'json',
-			hint: 'Structured Text Options documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/convert-to-pdf/POST/pdf.body.structured_text_options/" target="_blank">Learn how to build the object</a>',
+			hint: 'Structured Text Options documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/convert-to-pdf/POST/pdf.body.structured_text_options/" target="_blank">Learn how to build the object here.</a>',
 			displayOptions: { show: structuredVisibility },
 			routing: { send: { type: 'body', property: 'structured_text_options' } },
 		});

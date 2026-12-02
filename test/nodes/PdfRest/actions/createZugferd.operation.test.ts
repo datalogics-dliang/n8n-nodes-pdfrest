@@ -143,7 +143,7 @@ describe('Create ZUGFeRD PDF operation', () => {
 
 	it('shows Render Options documentation directly under the optional JSON field', () => {
 		expect(field('options')?.options?.find((entry) => entry.name === 'renderOptions')).toMatchObject({
-			hint: 'Render Options documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/create-zugferd-pdf/POST/zugferd-pdf.body.render_options/" target="_blank">Learn how to build the object</a>',
+			hint: 'Render Options documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/create-zugferd-pdf/POST/zugferd-pdf.body.render_options/" target="_blank">Learn how to build the object here.</a>',
 		});
 		expect(createZugferdDescription.find((entry) => entry.name === 'renderOptionsNotice')).toBeUndefined();
 	});

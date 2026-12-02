@@ -562,7 +562,7 @@ export const convertToPdfDescription: INodeProperties[] = [
 				},
 				description:
 					'Conversion options for document metadata, tagging, page setup, typography, tables, and format-specific behavior',
-				hint: 'Structured Text Options documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/convert-to-pdf/POST/pdf.body.structured_text_options/" target="_blank">Learn how to build the object</a>',
+				hint: 'Structured Text Options documentation: <a href="https://docs.pdfrest.com/pdfrest-api-toolkit-cloud/api-reference-guide/tool/convert-to-pdf/POST/pdf.body.structured_text_options/" target="_blank">Learn how to build the object here.</a>',
 				routing: { send: { type: 'body', property: 'structured_text_options' } },
 			},
 			{
