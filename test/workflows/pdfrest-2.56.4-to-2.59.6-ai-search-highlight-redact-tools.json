@@ -1,0 +1,460 @@
+{
+  "name": "pdfRest 2.56.4 to 2.59.6 — AI Search, Highlight, and Redact Tools",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e61d27e4-4af8-4dd6-8b18-0f3d9a21ee21",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "inputType": "url",
+        "url": [
+          "https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf"
+        ],
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "f2164228-0526-4469-9eea-7477ced47fbb",
+      "name": "pdfRest",
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "searchPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -720
+      ],
+      "id": "5795fecf-7882-497c-9127-2e099717eb19",
+      "name": "Search PDF",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "aiSearchPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "searches": "[{\"type\":\"ai_preset\",\"value\":\"product_name\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -480
+      ],
+      "id": "331213b5-670f-4c10-a436-8bc76d52d4a6",
+      "name": "AI Search PDF",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "replacePdfText",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "matchSource": "findText",
+        "replacements": "[{\"search\":{\"type\":\"literal\",\"value\":\"minutes\"},\"replacement\":\"time\",\"layout_mode\":\"shrink_to_fit\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -240
+      ],
+      "id": "4fdaa3b9-c05c-43a1-91b3-5354b061662d",
+      "name": "Replace PDF Text Using Search Rules",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "searchPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "a7a1785a-15d7-4448-a04c-93181f2d3a35",
+      "name": "Find Matches for Replacement",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "replacePdfText",
+        "inputType": "resourceId",
+        "resourceId": "={{ $('pdfRest').first().json.files[0].id }}",
+        "matchSource": "selections",
+        "replacementText": "time",
+        "layoutMode": "shrink_to_fit",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "ea8d3e79-ab73-443f-b60d-cb35e0abc8af",
+      "name": "Replace PDF Text",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "searchPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        240
+      ],
+      "id": "ff425507-fb49-4bbc-be09-98f77b46590c",
+      "name": "Find Matches for Highlighting",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "highlightPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $('pdfRest').first().json.files[0].id }}",
+        "matchSource": "selections",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        800,
+        240
+      ],
+      "id": "b437e2ca-aabc-4d7d-a19a-62ce268cba08",
+      "name": "Highlight PDF Text Using Existing Matches",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "searchPdf",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "searches": "[{\"type\":\"literal\",\"value\":\"minutes\"}]",
+        "options": {
+          "includeFileInfo": false,
+          "pages": "1"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        480
+      ],
+      "id": "341fd260-d753-4f6a-81fc-7daac2d307b4",
+      "name": "Find Matches for Redaction Preview",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "redactionPreview",
+        "inputType": "resourceId",
+        "resourceId": "={{ $('pdfRest').first().json.files[0].id }}",
+        "matchSource": "selections",
+        "selections": "={{ $json.matches }}",
+        "options": {
+          "includeFileInfo": false,
+          "redactionPadding": "{\"top\":4,\"right\":0,\"bottom\":4,\"left\":0}"
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        800,
+        480
+      ],
+      "id": "cdd769ce-78b6-4860-a4bf-e8a28c4252cd",
+      "name": "Preview Text Redactions Using Existing Matches",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "rasterize",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.files[0].id }}",
+        "options": {
+          "includeFileInfo": false,
+          "colorModel": "cmyk",
+          "resolution": 144
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        480,
+        720
+      ],
+      "id": "36FBF172-BD9E-47E5-B839-7515248B39E4",
+      "name": "Rasterize PDF",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "ocr",
+        "inputType": "resourceId",
+        "resourceId": "={{ $json.outputId }}",
+        "options": {
+          "includeFileInfo": false,
+          "languages": [
+            "eng"
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "CUSTOM.pdfRest",
+      "typeVersion": 1,
+      "position": [
+        800,
+        720
+      ],
+      "id": "e3b50169-e545-4fd5-b16a-f5ce13d02422",
+      "name": "OCR PDF",
+      "executeOnce": true,
+      "credentials": {
+        "pdfRestApi": {
+          "id": "ON04bE7YVBE2OCC6",
+          "name": "pdfRest account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "pdfRest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pdfRest": {
+      "main": [
+        [
+          {
+            "node": "Search PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Search PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Replace PDF Text Using Search Rules",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Matches for Replacement",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Matches for Highlighting",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Matches for Redaction Preview",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Rasterize PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Matches for Replacement": {
+      "main": [
+        [
+          {
+            "node": "Replace PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Matches for Highlighting": {
+      "main": [
+        [
+          {
+            "node": "Highlight PDF Text Using Existing Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Matches for Redaction Preview": {
+      "main": [
+        [
+          {
+            "node": "Preview Text Redactions Using Existing Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rasterize PDF": {
+      "main": [
+        [
+          {
+            "node": "OCR PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": {}
+}
