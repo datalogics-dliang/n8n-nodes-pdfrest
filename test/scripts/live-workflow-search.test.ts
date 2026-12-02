@@ -25,8 +25,6 @@ const cases = [
 	[highlightUsingMatches, 'highlightPdf', '/pdf-with-highlighted-text'],
 	[previewUsingMatches, 'redactionPreview', '/pdf-with-redacted-text-preview'],
 ] as const;
-const jsonCases = cases.filter(([, operation]) => operation !== 'aiSearchPdf');
-
 const merge = 'Merge Search and Modification Results';
 const matchPurposes = new Map([
 	['Replace PDF Text', 'Replacement'],
@@ -44,9 +42,9 @@ function verifySearchBranches(
 	replacementLayout: 'reflow' | 'shrink_to_fit',
 ) {
 	const node = (name: string) => workflow.nodes.find((entry) => entry.name === name);
-	const workflowCases = parameters.inputType === 'resourceId' ? jsonCases : cases;
-	expect(node(merge)?.parameters.numberInputs).toBe(workflowCases.length);
-	for (const [index, [name, operation, path]] of workflowCases.entries()) {
+	const isMultipart = parameters.inputType === 'inputFile';
+	expect(node(merge)?.parameters.numberInputs).toBe(cases.length);
+	for (const [index, [name, operation, path]] of cases.entries()) {
 		const result = `Record ${name} Result`;
 		const matchPurpose = matchPurposes.get(name);
 		const findMatches = `Find Matches for ${matchPurpose}`;
@@ -61,13 +59,18 @@ function verifySearchBranches(
 					: {}),
 			},
 		});
-		const branchSource = operation === 'aiSearchPdf' ? readSwornDeclaration : source;
+		const branchSource = operation === 'aiSearchPdf' && isMultipart ? readSwornDeclaration : source;
 		expect(workflow.connections[branchSource].main[0]).toContainEqual(
 			edge(matchPurpose ? findMatches : name),
 		);
 		const search = { type: 'literal', value: 'minutes' };
 		if (operation === 'searchPdf' || (operation === 'highlightPdf' && !matchPurpose)) {
 			expect(JSON.parse(String(node(name)?.parameters.searches))).toEqual([search]);
+		}
+		if (operation === 'aiSearchPdf') {
+			expect(JSON.parse(String(node(name)?.parameters.searches))).toEqual([
+				{ type: 'ai_preset', value: isMultipart ? 'person_name' : 'product_name' },
+			]);
 		}
 		if (name === replaceUsingRules) {
 			expect(node(name)?.parameters).toMatchObject({
@@ -111,7 +114,6 @@ function verifySearchBranches(
 			});
 			expect(JSON.parse(String(find?.parameters.searches))).toEqual([search]);
 			expect(find?.parameters.options).not.toHaveProperty('outputType');
-			const isMultipart = parameters.inputType === 'inputFile';
 			expect(workflow.connections[findMatches].main).toEqual([
 				[edge(isMultipart ? attachOriginalPdf : name)],
 				[edge(result)],
@@ -154,12 +156,9 @@ describe('Search and modification live workflows', () => {
 			},
 			'shrink_to_fit',
 		);
-		expect(
-			jsonWorkflow.nodes.some(({ parameters }) => parameters.operation === 'aiSearchPdf'),
-		).toBe(false);
 	});
 	it('completes every search branch if the shared upload fails', () => {
-		for (const [index, [name]] of jsonCases.entries()) {
+		for (const [index, [name]] of cases.entries()) {
 			const skipped = `Record ${name} Skipped After Shared Upload Failure`;
 			expect(jsonWorkflow.connections.pdfRest.main[1]).toContainEqual({
 				node: skipped,
