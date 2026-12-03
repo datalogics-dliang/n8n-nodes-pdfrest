@@ -15,6 +15,20 @@ interface NonEmptyBodyStringFieldOptions {
 	placeholder?: string;
 }
 
+export const sendFileOutputName: PreSendAction = async function (request) {
+	const body = request.body as IDataObject;
+	if (body?.output_type !== 'file') return request;
+
+	// n8n routes collection fields against root parameters. Read the visible
+	// sibling from Output Type's hook so the configured value reaches the API.
+	const output = this.getNodeParameter('options.output', '');
+	if (typeof output !== 'string') {
+		throw new NodeOperationError(this.getNode(), 'Output File Name must be a string.');
+	}
+	if (output.trim()) request.body = { ...body, output };
+	return request;
+};
+
 function createNonEmptyBodyStringPreSend(
 	bodyProperty: string,
 	displayName: string,

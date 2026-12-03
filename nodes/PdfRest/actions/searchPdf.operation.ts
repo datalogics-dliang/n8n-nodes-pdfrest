@@ -1,4 +1,5 @@
 import type { IDataObject, INodeProperties } from 'n8n-workflow';
+import { sendFileOutputName } from '../helpers/bodyFields';
 import { createOperationOutputDownloadFields } from '../helpers/outputDownload';
 import { createResourceIdOperation } from '../helpers/resourceId';
 import {
@@ -44,7 +45,7 @@ export function createPdfSearchDescription(
 				...outputField,
 				displayOptions: { show: { outputType: ['file'], downloadOutputFiles: [true] } },
 			},
-			{ ...output, displayOptions: { show: { outputType: ['file'] } } },
+			{ ...output, routing: undefined, displayOptions: { show: { outputType: ['file'] } } },
 			{
 				displayName: 'Output Type',
 				name: 'outputType',
@@ -55,7 +56,7 @@ export function createPdfSearchDescription(
 				],
 				default: 'json',
 				description: 'Choose whether to return matches inline or as a downloadable JSON file',
-				routing: { send: { type: 'body', property: 'output_type' } },
+				routing: { send: { type: 'body', property: 'output_type', preSend: [sendFileOutputName] } },
 			},
 			createSearchPagesField(),
 		]),

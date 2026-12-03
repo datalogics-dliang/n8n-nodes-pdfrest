@@ -75,11 +75,15 @@ describe('Search PDF operation', () => {
 	});
 
 	it.each([searchPdfDescription, aiSearchPdfDescription].map((definition) => [definition]))(
-		'keeps download options only in file mode after n8n resolves the collection',
+		'keeps the filename and download options only in file mode',
 		(definition) => {
 			const collection = definition.find(({ name }) => name === 'options');
 			const props = collection?.options as INodeProperties[];
-			const selections = { downloadOutputFiles: true, outputFileDataFieldName: 'matches' };
+			const selections = {
+				output: 'search-results',
+				downloadOutputFiles: true,
+				outputFileDataFieldName: 'matches',
+			};
 			const resolve = (outputType: string) =>
 				NodeHelpers.getNodeParameters(
 					props,
@@ -91,6 +95,7 @@ describe('Search PDF operation', () => {
 					{ parentType: 'collection' },
 				);
 			expect(resolve('file')).toMatchObject(selections);
+			expect(resolve('json')).not.toHaveProperty('output');
 			expect(resolve('json')).not.toHaveProperty('downloadOutputFiles');
 			expect(resolve('json')).not.toHaveProperty('outputFileDataFieldName');
 		},
