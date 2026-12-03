@@ -219,34 +219,33 @@ function createConvertToPdfPreSend(): PreSendAction {
 				hasJobOptionsField ? 'options.jobOptions.source.inputType' : 'jobOptionsInputType',
 				hasJobOptionsField ? 'inputFile' : 'none',
 			) as JobOptionsInputType;
-			if (!hasJobOptionsField && jobOptionsInputType === 'resourceId') {
-				setBodyProperty(
-					body,
-					'job_options_id',
-					this.getNodeParameter('jobOptionsResourceId', '') as string,
-				);
-			} else if (!hasJobOptionsField && jobOptionsInputType === 'inputFile') {
-				setBodyProperty(
-					body,
-					'job_options',
-					this.getNodeParameter('jobOptionsFileDataFieldName', 'data') as string,
-				);
-				await createDeferredMultipartUploadPreSend({
-					binaryDataPropertyNameParameter: 'jobOptionsFileDataFieldName',
-					fileFieldName: 'job_options',
-				}).call(this, requestOptions);
-			}
 			if (jobOptionsInputType === 'none') {
 				deleteBodyProperty(body, 'job_options');
 				deleteBodyProperty(body, 'job_options_id');
 			} else if (jobOptionsInputType === 'inputFile') {
 				deleteBodyProperty(body, 'job_options_id');
+				const binaryDataPropertyNameParameter = hasJobOptionsField
+					? 'options.jobOptions.source.fileDataFieldName'
+					: 'jobOptionsFileDataFieldName';
+				setBodyProperty(
+					body,
+					'job_options',
+					this.getNodeParameter(binaryDataPropertyNameParameter, 'data') as string,
+				);
+				await createDeferredMultipartUploadPreSend({
+					binaryDataPropertyNameParameter,
+					fileFieldName: 'job_options',
+				}).call(this, requestOptions);
 			} else if (jobOptionsInputType === 'resourceId') {
 				deleteBodyProperty(body, 'job_options');
-				const jobOptionsId = getBodyValue(body, 'job_options_id');
+				const resourceIdParameter = hasJobOptionsField
+					? 'options.jobOptions.source.resourceId'
+					: 'jobOptionsResourceId';
+				const jobOptionsId = this.getNodeParameter(resourceIdParameter, '');
 				if (typeof jobOptionsId !== 'string' || jobOptionsId.trim().length === 0) {
 					throw new NodeOperationError(this.getNode(), 'Job Options Resource ID is required.');
 				}
+				setBodyProperty(body, 'job_options_id', jobOptionsId);
 			} else {
 				throw new NodeOperationError(this.getNode(), 'Job Options Input Source has an invalid value.');
 			}
@@ -469,7 +468,7 @@ export const convertToPdfDescription: INodeProperties[] = [
 							},
 							...createSecondaryFileInputSourceFields({
 								operation: 'convertToPdf',
-								nestedPath: 'options.jobOptions.source',
+								nested: true,
 								displayName: 'Input Source',
 								inputTypeName: 'inputType',
 								fileFieldName: 'job_options',

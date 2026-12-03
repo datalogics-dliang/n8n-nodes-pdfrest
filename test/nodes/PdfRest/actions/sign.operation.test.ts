@@ -1,5 +1,5 @@
 import {
-	displayParameter,
+	displayParameterPath,
 	getNodeParameters,
 	type IExecuteSingleFunctions,
 	type IHttpRequestOptions,
@@ -370,34 +370,37 @@ describe('Sign PDF operation', () => {
 			type: 'string',
 			default: '',
 			required: true,
-			routing: { send: { type: 'body', property: 'logo_id' } },
 		});
 		expect(getLogoField('resourceId')?.displayOptions).toEqual({
-			show: { '/options.logo.source.inputType': ['resourceId'] },
+			show: { inputType: ['resourceId'] },
 		});
 		expect(getLogoField('fileDataFieldName')).toMatchObject({
 			displayName: 'Logo Input File Data Field Name',
 			required: true,
-			displayOptions: { show: { '/options.logo.source.inputType': ['inputFile', undefined] } },
-			routing: { send: { type: 'body', property: 'logo_file' } },
+			displayOptions: { show: { inputType: ['inputFile', undefined] } },
 		});
-		expect(getLogoField('fileDataFieldName')?.routing?.send?.preSend).toHaveLength(1);
+		expect(getLogoField('fileDataFieldName')?.routing).toBeUndefined();
+		expect(getLogoField('resourceId')?.routing).toBeUndefined();
 		const logoInput = (inputType: string) => ({
 			inputType: inputType === 'inputFile' ? 'resourceId' : 'inputFile',
 			options: { logo: { source: { inputType } } },
 		});
-		expect(
-			displayParameter(logoInput('inputFile'), getLogoField('fileDataFieldName')!, null, undefined),
-		).toBe(true);
-		expect(
-			displayParameter(logoInput('inputFile'), getLogoField('resourceId')!, null, undefined),
-		).toBe(false);
-		expect(
-			displayParameter(logoInput('resourceId'), getLogoField('fileDataFieldName')!, null, undefined),
-		).toBe(false);
-		expect(
-			displayParameter(logoInput('resourceId'), getLogoField('resourceId')!, null, undefined),
-		).toBe(true);
+		for (const inputType of ['inputFile', 'resourceId']) {
+			for (const [field, expectedInputType] of [
+				['fileDataFieldName', 'inputFile'],
+				['resourceId', 'resourceId'],
+			]) {
+				expect(
+					displayParameterPath(
+						logoInput(inputType),
+						getLogoField(field)!,
+						'options.logo.source',
+						null,
+						undefined,
+					),
+				).toBe(inputType === expectedInputType);
+			}
+		}
 		const logo = getOptionalField('logo')!;
 		const logoParameters = {
 			logo: { source: { inputType: 'resourceId', resourceId: 'logo-id' } },
@@ -509,7 +512,6 @@ describe('Sign PDF operation', () => {
 			logo_file: 'data_3',
 			signature_configuration: '{"type":"new","name":"esignature"}',
 		});
-		await getLogoField('fileDataFieldName')?.routing?.send?.preSend?.[0]?.call(context, request);
 		await createDeferredMultipartUploadsPreSend().call(context, request);
 
 		const formData = request.body as unknown as FormData;
@@ -657,7 +659,6 @@ describe('Sign PDF operation', () => {
 			'pfx_passphrase_file',
 			'certificate_file',
 			'private_key_file',
-			'logo_file',
 		]) {
 			expect(publicDefinition).toContain(exposedName);
 		}
@@ -685,8 +686,6 @@ describe('Sign PDF operation', () => {
 			'private_key_id',
 			'private_key_file',
 			'signature_configuration',
-			'logo_id',
-			'logo_file',
 			'output',
 		]);
 	});

@@ -1,4 +1,4 @@
-import { displayParameter, displayParameterPath } from 'n8n-workflow';
+import { displayParameterPath } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import {
 	createInputSourceFields,
@@ -106,11 +106,11 @@ describe('createInputSourceFields', () => {
 		});
 	});
 
-	it('routes grouped secondary fields using their nested source selector', () => {
+	it('shows grouped secondary fields using their sibling source selector', () => {
 		const fields = createSecondaryFileInputSourceFields({
 			operation: 'sign',
 			inputTypeName: 'inputType',
-			nestedPath: 'options.logo.source',
+			nested: true,
 			fileFieldName: 'logo_file',
 			fileInputDataFieldName: 'fileDataFieldName',
 			fileInputDataFieldDisplayName: 'Logo Input File Data Field Name',
@@ -121,10 +121,10 @@ describe('createInputSourceFields', () => {
 		});
 
 		expect(fields[1].displayOptions?.show).toEqual({
-			'/options.logo.source.inputType': ['resourceId'],
+			inputType: ['resourceId'],
 		});
 		expect(fields[2].displayOptions?.show).toEqual({
-			'/options.logo.source.inputType': ['inputFile', undefined],
+			inputType: ['inputFile', undefined],
 		});
 		const fileField = fields[2];
 		const resourceIdField = fields[1];
@@ -136,8 +136,6 @@ describe('createInputSourceFields', () => {
 				inputType: primaryInputType,
 				options: { logo: { source: { inputType: logoInputType } } },
 			};
-			expect(displayParameter(parameters, fileField, null, undefined)).toBe(expectedFile);
-			expect(displayParameter(parameters, resourceIdField, null, undefined)).toBe(!expectedFile);
 			expect(
 				displayParameterPath(parameters, fileField, 'options.logo.source', null, undefined),
 			).toBe(expectedFile);
@@ -146,7 +144,13 @@ describe('createInputSourceFields', () => {
 			).toBe(!expectedFile);
 		}
 		const defaultInput = { options: { logo: { source: { fileDataFieldName: 'data_3' } } } };
-		expect(displayParameter(defaultInput, fileField, null, undefined)).toBe(true);
-		expect(displayParameter(defaultInput, resourceIdField, null, undefined)).toBe(false);
+		expect(
+			displayParameterPath(defaultInput, fileField, 'options.logo.source', null, undefined),
+		).toBe(true);
+		expect(
+			displayParameterPath(defaultInput, resourceIdField, 'options.logo.source', null, undefined),
+		).toBe(false);
+		expect(fileField.routing).toBeUndefined();
+		expect(resourceIdField.routing).toBeUndefined();
 	});
 });

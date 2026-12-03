@@ -46,7 +46,7 @@ interface SecondaryFileInputSourceOptions {
 	fileInputDataFieldDisplayName: string;
 	fileInputDescription?: string;
 	inputTypeName: string;
-	nestedPath?: string;
+	nested?: boolean;
 	operation: string;
 	resourceIdBodyProperty: string;
 	resourceIdDescription: string;
@@ -238,7 +238,7 @@ export function createSecondaryFileInputSourceFields({
 	fileInputDataFieldDisplayName,
 	fileInputDescription,
 	inputTypeName,
-	nestedPath,
+	nested = false,
 	operation,
 	resourceIdBodyProperty,
 	resourceIdDescription,
@@ -247,7 +247,6 @@ export function createSecondaryFileInputSourceFields({
 	show = {},
 }: SecondaryFileInputSourceOptions): INodeProperties[] {
 	const baseShow = { operation: [operation], ...show };
-	const routingInputTypeName = nestedPath ? `/${nestedPath}.${inputTypeName}` : inputTypeName;
 	return [
 		{
 			displayName,
@@ -263,7 +262,7 @@ export function createSecondaryFileInputSourceFields({
 			...(allowNone ? { default: 'none' } : {}),
 			description:
 				description ?? 'Choose a file from this workflow or one already stored by pdfRest',
-			...(nestedPath ? {} : { displayOptions: { show: baseShow } }),
+			...(nested ? {} : { displayOptions: { show: baseShow } }),
 		},
 		{
 			displayName: resourceIdDisplayName,
@@ -272,12 +271,12 @@ export function createSecondaryFileInputSourceFields({
 			default: '',
 			required: true,
 			displayOptions: {
-				show: nestedPath
-					? { [routingInputTypeName]: ['resourceId'] }
+				show: nested
+					? { [inputTypeName]: ['resourceId'] }
 					: { ...baseShow, [inputTypeName]: ['resourceId'] },
 			},
 			description: resourceIdDescription,
-			routing: { send: { type: 'body', property: resourceIdBodyProperty } },
+			...(nested ? {} : { routing: { send: { type: 'body', property: resourceIdBodyProperty } } }),
 		},
 		...createInputFileFields({
 			operation,
@@ -286,18 +285,16 @@ export function createSecondaryFileInputSourceFields({
 				fieldName: fileFieldName,
 				inputDataFieldName: fileInputDataFieldName,
 				inputDataFieldDisplayName: fileInputDataFieldDisplayName,
-				...(nestedPath
-					? { binaryDataPropertyNameParameter: `${nestedPath}.${fileInputDataFieldName}` }
-					: {}),
 				...(fileInputDescription ? { description: fileInputDescription } : {}),
 				deferUpload: true,
 			},
 		}).map((field) => ({
 			...field,
+			...(nested ? { routing: undefined } : {}),
 			...(field.type === 'notice' ? { name: `${inputTypeName}Notice` } : {}),
 			displayOptions: {
-				show: nestedPath
-					? { [routingInputTypeName]: allowNone ? ['inputFile'] : ['inputFile', undefined] }
+				show: nested
+					? { [inputTypeName]: allowNone ? ['inputFile'] : ['inputFile', undefined] }
 					: { ...baseShow, [inputTypeName]: ['inputFile'] },
 			},
 		})),
