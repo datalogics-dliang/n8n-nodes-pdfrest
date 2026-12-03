@@ -39,6 +39,14 @@ The Node.js 24 check also runs `node scripts/verify-dev-startup.mjs`, which
 launches `npm run dev` with an empty SQLite profile and checks n8n readiness,
 local node registration, and shutdown. It runs without a pdfRest credential.
 
+That job also runs the pinned n8n routing check. It loads saved node
+parameters and verifies the resulting request fields before any API call.
+
+```bash
+npm run build
+npm exec --yes --package="n8n@$(cat .n8n-version)" -- node test/scripts/verify-n8n-routing.mjs
+```
+
 Every GitHub Action is pinned to a full commit SHA, with its release tag kept in
 an inline comment for readability. Dependabot checks action updates monthly;
 review the upstream release and resolved commit before merging an update.

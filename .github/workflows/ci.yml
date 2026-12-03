@@ -53,6 +53,10 @@ jobs:
         if: ${{ matrix.node-version == '24.19.0' }}
         run: node scripts/verify-dev-startup.mjs
 
+      - name: Verify requests with the pinned n8n router
+        if: ${{ matrix.node-version == '24.19.0' }}
+        run: npm exec --yes --package="n8n@$(cat .n8n-version)" -- node test/scripts/verify-n8n-routing.mjs
+
   live:
     name: Live pdfRest integration
     needs: static
