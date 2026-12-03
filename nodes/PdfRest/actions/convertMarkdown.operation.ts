@@ -1,43 +1,7 @@
-import {
-	NodeOperationError,
-	type IDataObject,
-	type IHttpRequestOptions,
-	type INodeProperties,
-	type INodePropertyOptions,
-	type PreSendAction,
-} from 'n8n-workflow';
+import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
+import { sendFileOutputName } from '../helpers/bodyFields';
 import { createIncludeFileInfoField, createResponseTypeField } from '../helpers/headers';
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
-
-function createOutputFileNamePreSend(): PreSendAction {
-	return async function handleOutputFileName(
-		requestOptions: IHttpRequestOptions,
-	): Promise<IHttpRequestOptions> {
-		const outputType = this.getNodeParameter('options.outputType', 'json');
-		const body = requestOptions.body;
-
-		if (!body || typeof body !== 'object' || Array.isArray(body)) {
-			return requestOptions;
-		}
-
-		if (outputType !== 'file') {
-			const nextBody = { ...(body as IDataObject) };
-			delete nextBody.output;
-			requestOptions.body = nextBody;
-			return requestOptions;
-		}
-
-		const output = (body as IDataObject).output;
-		if (output !== undefined && (typeof output !== 'string' || output.length < 1)) {
-			throw new NodeOperationError(
-				this.getNode(),
-				'Output File Name must contain at least one character.',
-			);
-		}
-
-		return requestOptions;
-	};
-}
 
 export const convertMarkdownOperation: INodePropertyOptions = createResourceIdOperation({
 	name: 'Convert PDF to Markdown',
@@ -73,13 +37,6 @@ export const convertMarkdownDescription: INodeProperties[] = [
 					},
 				},
 				description: 'The name of the generated Markdown file without an extension',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'output',
-						preSend: [createOutputFileNamePreSend()],
-					},
-				},
 			},
 			{
 				displayName: 'Output Type',
@@ -95,6 +52,7 @@ export const convertMarkdownDescription: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'output_type',
+						preSend: [sendFileOutputName],
 					},
 				},
 			},

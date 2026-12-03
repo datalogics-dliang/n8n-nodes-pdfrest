@@ -107,7 +107,6 @@ describe('Translate PDF Text operation', () => {
 			type: 'string',
 			default: '',
 			displayOptions: { show: { outputType: ['file'] } },
-			routing: { send: { type: 'body', property: 'output' } },
 		});
 		expect(output?.displayOptions?.show?.outputType).not.toContain('json');
 	});

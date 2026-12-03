@@ -5,6 +5,7 @@ import type {
 	INodePropertyOptions,
 	PreSendAction,
 } from 'n8n-workflow';
+import { sendFileOutputName } from '../helpers/bodyFields';
 import { createIncludeFileInfoField, createResponseTypeField } from '../helpers/headers';
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
 
@@ -97,20 +98,6 @@ export const extractTextDescription: INodeProperties[] = [
 					},
 				},
 				description: 'The name of the generated JSON file without an extension',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'output',
-						preSend: [
-							createDependentBodyFieldPreSend({
-								bodyProperty: 'output',
-								controllingParameter: 'options.outputType',
-								fallbackValue: 'json',
-								inactiveValues: ['json'],
-							}),
-						],
-					},
-				},
 			},
 			{
 				displayName: 'Output Type',
@@ -126,6 +113,7 @@ export const extractTextDescription: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'output_type',
+						preSend: [sendFileOutputName],
 					},
 				},
 			},

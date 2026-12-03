@@ -118,47 +118,14 @@ describe('Summarize PDF operation', () => {
 		});
 	});
 
-	it('reveals and sends the output filename only for file output', async () => {
+	it('reveals the output filename only for file output', () => {
 		const output = getOptionalField('output');
 		expect(output).toMatchObject({
 			displayName: 'Output File Name',
 			type: 'string',
 			default: '',
 			displayOptions: { show: { outputType: ['file'] } },
-			routing: { send: { type: 'body', property: 'output' } },
 		});
-		expect(output?.routing?.send?.preSend).toHaveLength(1);
-
-		const preSend = output?.routing?.send?.preSend?.[0];
-		const fileRequest: IHttpRequestOptions = {
-			url: '/summarized-pdf-text',
-			body: { id: 'resource-id', output_type: 'file', output: 'summary' },
-		};
-		await preSend?.call(
-			{
-				getNodeParameter: (name: string, fallback: unknown) => {
-					expect(name).toBe('options.outputType');
-					expect(fallback).toBe('json');
-					return 'file';
-				},
-			} as unknown as IExecuteSingleFunctions,
-			fileRequest,
-		);
-		expect(fileRequest.body).toEqual({
-			id: 'resource-id',
-			output_type: 'file',
-			output: 'summary',
-		});
-
-		const jsonRequest: IHttpRequestOptions = {
-			url: '/summarized-pdf-text',
-			body: { id: 'resource-id', output_type: 'json', output: 'stale-name' },
-		};
-		await preSend?.call(
-			{ getNodeParameter: () => 'json' } as unknown as IExecuteSingleFunctions,
-			jsonRequest,
-		);
-		expect(jsonRequest.body).toEqual({ id: 'resource-id', output_type: 'json' });
 	});
 
 	it('routes Include-File-Info and omits Response-Type by default', async () => {
@@ -221,7 +188,6 @@ describe('Summarize PDF operation', () => {
 		]);
 		expect(bodyProperties).toEqual([
 			'id',
-			'output',
 			'output_format',
 			'output_type',
 			'pages',

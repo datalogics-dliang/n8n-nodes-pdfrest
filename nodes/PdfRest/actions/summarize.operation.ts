@@ -1,35 +1,7 @@
-import type {
-	IDataObject,
-	IHttpRequestOptions,
-	INodeProperties,
-	INodePropertyOptions,
-	PreSendAction,
-} from 'n8n-workflow';
+import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
+import { sendFileOutputName } from '../helpers/bodyFields';
 import { createIncludeFileInfoField, createResponseTypeField } from '../helpers/headers';
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
-
-function createOutputFileNamePreSend(): PreSendAction {
-	return async function omitInactiveOutputFileName(
-		requestOptions: IHttpRequestOptions,
-	): Promise<IHttpRequestOptions> {
-		const outputType = this.getNodeParameter('options.outputType', 'json');
-		if (outputType === 'file') {
-			return requestOptions;
-		}
-
-		if (
-			requestOptions.body &&
-			typeof requestOptions.body === 'object' &&
-			!Array.isArray(requestOptions.body)
-		) {
-			const body = { ...(requestOptions.body as IDataObject) };
-			delete body.output;
-			requestOptions.body = body;
-		}
-
-		return requestOptions;
-	};
-}
 
 export const summarizeOperation: INodePropertyOptions = createResourceIdOperation({
 	name: 'Summarize PDF, Markdown, or Plain Text',
@@ -65,13 +37,6 @@ export const summarizeDescription: INodeProperties[] = [
 					},
 				},
 				description: 'The name of the generated output file without an extension',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'output',
-						preSend: [createOutputFileNamePreSend()],
-					},
-				},
 			},
 			{
 				displayName: 'Output Format',
@@ -116,6 +81,7 @@ export const summarizeDescription: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'output_type',
+						preSend: [sendFileOutputName],
 					},
 				},
 			},

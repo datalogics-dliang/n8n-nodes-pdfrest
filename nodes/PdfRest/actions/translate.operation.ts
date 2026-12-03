@@ -1,4 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
+import { sendFileOutputName } from '../helpers/bodyFields';
 import { createIncludeFileInfoField, createResponseTypeField } from '../helpers/headers';
 import { createResourceIdField, createResourceIdOperation } from '../helpers/resourceId';
 
@@ -56,12 +57,6 @@ export const translateDescription: INodeProperties[] = [
 					},
 				},
 				description: 'The name for the translated file without a file extension',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'output',
-					},
-				},
 			},
 			{
 				displayName: 'Output Format',
@@ -106,6 +101,7 @@ export const translateDescription: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'output_type',
+						preSend: [sendFileOutputName],
 					},
 				},
 			},

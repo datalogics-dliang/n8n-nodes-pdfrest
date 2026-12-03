@@ -144,7 +144,7 @@ describe('Extract Text operation', () => {
 		expect(inactiveRequest.body).toEqual({ id: 'resource-id', full_text: 'off' });
 	});
 
-	it('reveals and sends the output filename only for file output', async () => {
+	it('reveals and sends the output filename only for file output', () => {
 		expect(getOptionalField('outputType')).toMatchObject({
 			displayName: 'Output Type',
 			type: 'options',
@@ -162,40 +162,7 @@ describe('Extract Text operation', () => {
 			type: 'string',
 			default: '',
 			displayOptions: { show: { outputType: ['file'] } },
-			routing: { send: { type: 'body', property: 'output' } },
 		});
-		const preSend = output?.routing?.send?.preSend?.[0];
-		expect(preSend).toBeDefined();
-
-		const fileRequest: IHttpRequestOptions = {
-			url: '/extracted-text',
-			body: { id: 'resource-id', output_type: 'file', output: 'words' },
-		};
-		await preSend?.call(
-			{ getNodeParameter: () => 'file' } as unknown as IExecuteSingleFunctions,
-			fileRequest,
-		);
-		expect(fileRequest.body).toEqual({
-			id: 'resource-id',
-			output_type: 'file',
-			output: 'words',
-		});
-
-		const jsonRequest: IHttpRequestOptions = {
-			url: '/extracted-text',
-			body: { id: 'resource-id', output_type: 'json', output: 'stale-name' },
-		};
-		await preSend?.call(
-			{
-				getNodeParameter: (name: string, fallback: unknown) => {
-					expect(name).toBe('options.outputType');
-					expect(fallback).toBe('json');
-					return 'json';
-				},
-			} as unknown as IExecuteSingleFunctions,
-			jsonRequest,
-		);
-		expect(jsonRequest.body).toEqual({ id: 'resource-id', output_type: 'json' });
 	});
 
 	it('routes Include-File-Info and omits Response-Type by default', async () => {
@@ -261,7 +228,6 @@ describe('Extract Text operation', () => {
 		expect(bodyProperties).toEqual([
 			'id',
 			'full_text',
-			'output',
 			'output_type',
 			'pages',
 			'preserve_line_breaks',

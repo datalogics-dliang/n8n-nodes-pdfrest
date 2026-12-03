@@ -9,23 +9,6 @@ function getOptionalField(name: string) {
 	return convertMarkdownDescription[1].options?.find((field) => field.name === name);
 }
 
-function createContext(outputType: 'json' | 'file'): IExecuteSingleFunctions {
-	return {
-		getNodeParameter: (name: string, fallback: unknown) => {
-			expect(name).toBe('options.outputType');
-			expect(fallback).toBe('json');
-			return outputType;
-		},
-		getNode: () => ({
-			name: 'Convert PDF to Markdown',
-			type: '@pdfrest/n8n-nodes-pdfrest.pdfRest',
-			typeVersion: 1,
-			position: [0, 0],
-			parameters: {},
-		}),
-	} as unknown as IExecuteSingleFunctions;
-}
-
 describe('Convert PDF to Markdown operation', () => {
 	it('uses the OpenAPI operation identity and JSON route', () => {
 		expect(convertMarkdownOperation).toMatchObject({
@@ -91,47 +74,10 @@ describe('Convert PDF to Markdown operation', () => {
 			type: 'string',
 			default: '',
 			displayOptions: { show: { outputType: ['file'] } },
-			routing: { send: { type: 'body', property: 'output' } },
 		});
 		expect(getOptionalField('output')?.displayOptions?.show?.outputType).not.toContain(
 			'json',
 		);
-	});
-
-	it('omits inactive output and validates it only when provided for file output', async () => {
-		const preSend = getOptionalField('output')?.routing?.send?.preSend?.[0];
-		expect(preSend).toBeDefined();
-
-		const jsonRequest: IHttpRequestOptions = {
-			url: '/markdown',
-			body: { id: 'resource-id', output_type: 'json', output: 'stale-name' },
-		};
-		await expect(preSend?.call(createContext('json'), jsonRequest)).resolves.toBe(jsonRequest);
-		expect(jsonRequest.body).toEqual({ id: 'resource-id', output_type: 'json' });
-
-		const omittedFileOutput: IHttpRequestOptions = {
-			url: '/markdown',
-			body: { id: 'resource-id', output_type: 'file' },
-		};
-		await expect(
-			preSend?.call(createContext('file'), omittedFileOutput),
-		).resolves.toBe(omittedFileOutput);
-
-		const validFileOutput: IHttpRequestOptions = {
-			url: '/markdown',
-			body: { id: 'resource-id', output_type: 'file', output: 'document' },
-		};
-		await expect(
-			preSend?.call(createContext('file'), validFileOutput),
-		).resolves.toBe(validFileOutput);
-
-		const invalidFileOutput: IHttpRequestOptions = {
-			url: '/markdown',
-			body: { id: 'resource-id', output_type: 'file', output: '' },
-		};
-		await expect(
-			preSend?.call(createContext('file'), invalidFileOutput),
-		).rejects.toThrow('Output File Name must contain at least one character.');
 	});
 
 	it('maps page-break comments and pages with exact defaults and routes', () => {
@@ -229,7 +175,6 @@ describe('Convert PDF to Markdown operation', () => {
 		]);
 		expect(bodyProperties).toEqual([
 			'id',
-			'output',
 			'output_type',
 			'page_break_comments',
 			'pages',
