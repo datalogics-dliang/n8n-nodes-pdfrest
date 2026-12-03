@@ -13,7 +13,7 @@ function getOptionalField(name: string) {
 	return getField('options')?.options?.find((field) => field.name === name);
 }
 
-function context(tagEnabled: unknown = false): IExecuteSingleFunctions {
+function context(tagEnabled: unknown = false, tagLanguage?: string): IExecuteSingleFunctions {
 	return {
 		getNode: () => ({
 			name: 'Add Text Blocks to PDF',
@@ -23,9 +23,9 @@ function context(tagEnabled: unknown = false): IExecuteSingleFunctions {
 			parameters: {},
 		}),
 		getNodeParameter: (name: string, fallback: unknown) => {
-			expect(name).toBe('options.tagEnabled');
-			expect(fallback).toBe(false);
-			return tagEnabled;
+			if (name === 'options.tagEnabled') return tagEnabled;
+			if (name === 'options.tagLanguage') return tagLanguage ?? fallback;
+			return fallback;
 		},
 	} as unknown as IExecuteSingleFunctions;
 }
@@ -269,7 +269,6 @@ describe('Add Text to PDF operation', () => {
 			type: 'string',
 			default: 'en-US',
 			displayOptions: { show: { tagEnabled: [true] } },
-			routing: { send: { type: 'body', property: 'tag_language' } },
 		});
 	});
 
@@ -285,16 +284,16 @@ describe('Add Text to PDF operation', () => {
 		for (const tag_language of ['en-US', 'zh-Hant-TW', 'i-klingon', 'x-private']) {
 			const request: IHttpRequestOptions = {
 				url: '/pdf-with-added-text',
-				body: { tag_enabled: true, tag_language },
+				body: { tag_enabled: true },
 			};
-			await expect(preSend?.call(context(true), request)).resolves.toBe(request);
+			await expect(preSend?.call(context(true, tag_language), request)).resolves.toBe(request);
 		}
 		for (const tag_language of ['', 'english_US', '-en', 'en--US']) {
 			const request: IHttpRequestOptions = {
 				url: '/pdf-with-added-text',
-				body: { tag_enabled: true, tag_language },
+				body: { tag_enabled: true },
 			};
-			await expect(preSend?.call(context(true), request)).rejects.toThrow(
+			await expect(preSend?.call(context(true, tag_language), request)).rejects.toThrow(
 				'Tag Language must be a valid BCP 47 language tag',
 			);
 		}
@@ -361,6 +360,6 @@ describe('Add Text to PDF operation', () => {
 				option.routing?.send?.type === 'body' ? [option.routing.send.property] : [],
 			),
 		]);
-		expect(bodyProperties).toEqual(['id', 'text_objects', 'output', 'tag_enabled', 'tag_language']);
+		expect(bodyProperties).toEqual(['id', 'text_objects', 'output', 'tag_enabled']);
 	});
 });

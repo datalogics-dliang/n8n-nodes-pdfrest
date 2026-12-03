@@ -41,7 +41,11 @@ function getOptionalField(name: string) {
 	return getField('options')?.options?.find((field) => field.name === name);
 }
 
-function context(tagEnabled: unknown = false, imageIds: unknown = []): IExecuteSingleFunctions {
+function context(
+	tagEnabled: unknown = false,
+	imageIds: unknown = [],
+	tagLanguage?: string,
+): IExecuteSingleFunctions {
 	return {
 		getNode: () => ({
 			name: 'Add Tables to PDF',
@@ -53,6 +57,7 @@ function context(tagEnabled: unknown = false, imageIds: unknown = []): IExecuteS
 		getNodeParameter: (name: string, fallback: unknown) => {
 			if (name === 'options.tagEnabled') return tagEnabled;
 			if (name === 'options.imageResourceIds') return imageIds;
+			if (name === 'options.tagLanguage') return tagLanguage ?? fallback;
 			return fallback;
 		},
 	} as unknown as IExecuteSingleFunctions;
@@ -423,7 +428,6 @@ describe('Add Tables to PDF operation', () => {
 			type: 'string',
 			default: 'en-US',
 			displayOptions: { show: { tagEnabled: [true] } },
-			routing: { send: { type: 'body', property: 'tag_language' } },
 		});
 	});
 
@@ -438,17 +442,17 @@ describe('Add Tables to PDF operation', () => {
 
 		for (const tag_language of ['en-US', 'zh-Hant-TW', 'i-klingon', 'x-private']) {
 			await expect(
-				preSend?.call(context(true), {
+				preSend?.call(context(true, [], tag_language), {
 					url: '/pdf-with-added-tables',
-					body: { tag_enabled: true, tag_language },
+					body: { tag_enabled: true },
 				}),
 			).resolves.toBeDefined();
 		}
 		for (const tag_language of ['', 'english_US', 'en--US']) {
 			await expect(
-				preSend?.call(context(true), {
+				preSend?.call(context(true, [], tag_language), {
 					url: '/pdf-with-added-tables',
-					body: { tag_enabled: true, tag_language },
+					body: { tag_enabled: true },
 				}),
 			).rejects.toThrow('Tag Language must be a valid BCP 47 language tag');
 		}
@@ -504,13 +508,6 @@ describe('Add Tables to PDF operation', () => {
 				option.routing?.send?.type === 'body' ? [option.routing.send.property] : [],
 			),
 		]);
-		expect(bodyProperties).toEqual([
-			'id',
-			'table_objects',
-			'image_ids',
-			'output',
-			'tag_enabled',
-			'tag_language',
-		]);
+		expect(bodyProperties).toEqual(['id', 'table_objects', 'image_ids', 'output', 'tag_enabled']);
 	});
 });

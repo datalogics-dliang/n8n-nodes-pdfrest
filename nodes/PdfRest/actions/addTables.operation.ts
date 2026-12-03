@@ -557,17 +557,22 @@ function createTaggingPreSend(): PreSendAction {
 			requestOptions.body = nextBody;
 			return requestOptions;
 		}
+		const language = this.getNodeParameter('options.tagLanguage', null);
 		if (
-			nextBody.tag_language !== undefined &&
-			(typeof nextBody.tag_language !== 'string' ||
-				nextBody.tag_language.length < 1 ||
-				(!grandfatheredLanguageTags.has(nextBody.tag_language.toLowerCase()) &&
-					!languageTagPattern.test(nextBody.tag_language)))
+			language !== null &&
+			(typeof language !== 'string' ||
+				language.length < 1 ||
+				(!grandfatheredLanguageTags.has(language.toLowerCase()) &&
+					!languageTagPattern.test(language)))
 		) {
 			throw new NodeOperationError(
 				this.getNode(),
 				'Tag Language must be a valid BCP 47 language tag.',
 			);
+		}
+		if (language !== null) {
+			nextBody.tag_language = language;
+			requestOptions.body = nextBody;
 		}
 		return requestOptions;
 	};
@@ -657,13 +662,6 @@ export const addTablesDescription: INodeProperties[] = [
 				default: 'en-US',
 				displayOptions: { show: { tagEnabled: [true] } },
 				description: 'The BCP 47 language tag for newly added tagged table content',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'tag_language',
-						preSend: [createTaggingPreSend()],
-					},
-				},
 			},
 		],
 	},

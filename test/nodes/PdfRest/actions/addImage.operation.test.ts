@@ -256,33 +256,51 @@ describe('Add Image to PDF operation', () => {
 						tag_structure_type: 'Figure',
 					},
 				],
-				tag_language: 'en-US',
 			},
 		};
 		await expect(
-			preSend?.call(context({ imageInputType: 'resourceId', 'options.tagEnabled': true }), active),
+			preSend?.call(
+				context({
+					imageInputType: 'resourceId',
+					'options.tagEnabled': true,
+					'options.tagLanguage': 'en-US',
+				}),
+				active,
+			),
 		).resolves.toBe(active);
 		expect(active.body).toMatchObject({ tag_enabled: true, tag_language: 'en-US' });
 		for (const tag_language of ['zh-Hant-TW', 'i-klingon', 'x-private']) {
 			await expect(
-				preSend?.call(context({ imageInputType: 'resourceId', 'options.tagEnabled': true }), {
-					url: '/pdf-with-added-image',
-					body: {
-						image_objects: [{ image_id: firstImageId, page: 1, x: 0, y: 0 }],
-						tag_language,
+				preSend?.call(
+					context({
+						imageInputType: 'resourceId',
+						'options.tagEnabled': true,
+						'options.tagLanguage': tag_language,
+					}),
+					{
+						url: '/pdf-with-added-image',
+						body: {
+							image_objects: [{ image_id: firstImageId, page: 1, x: 0, y: 0 }],
+						},
 					},
-				}),
+				),
 			).resolves.toBeDefined();
 		}
 		for (const tag_language of ['', 'english_US', 'en--US']) {
 			await expect(
-				preSend?.call(context({ imageInputType: 'resourceId', 'options.tagEnabled': true }), {
-					url: '/pdf-with-added-image',
-					body: {
-						image_objects: [{ image_id: firstImageId, page: 1, x: 0, y: 0 }],
-						tag_language,
+				preSend?.call(
+					context({
+						imageInputType: 'resourceId',
+						'options.tagEnabled': true,
+						'options.tagLanguage': tag_language,
+					}),
+					{
+						url: '/pdf-with-added-image',
+						body: {
+							image_objects: [{ image_id: firstImageId, page: 1, x: 0, y: 0 }],
+						},
 					},
-				}),
+				),
 			).rejects.toThrow('Tag Language must be a valid BCP 47 language tag');
 		}
 
@@ -366,7 +384,6 @@ describe('Add Image to PDF operation', () => {
 		]);
 		expect(getOptionalField('tagLanguage')).toMatchObject({
 			displayOptions: { show: { tagEnabled: [true] } },
-			routing: { send: { type: 'body', property: 'tag_language' } },
 		});
 
 		const definition = JSON.stringify(addImageDescription);
