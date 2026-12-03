@@ -16,6 +16,18 @@ Use this skill from the `n8n-nodes-pdfrest` repository root. Read `AGENTS.md` fi
 ## Implement and commit
 
 - Reconcile each API feature or coherent group of related fields with the spec. Follow the repository's declarative node conventions, use n8n HTTP helpers, and add no external runtime dependencies. Keep credentials, operation registration, tests, and relevant documentation synchronized.
+- For conditional fields inside a collection, verify both saved parameter
+  loading and request routing. n8n resolves sibling conditions relative to
+  the collection when loading parameters, while its declarative router
+  checks visibility against the node's root parameters. Keep sibling
+  conditions relative for the editor. If the router skips a sibling-dependent
+  field, send it from the controlling field or operation's `preSend` hook
+  using the full parameter path. Use a leading slash when the controller
+  lives at the node root.
+- For these conditional fields, extend the
+  [pinned n8n routing check](../../../test/scripts/verify-n8n-routing.mjs).
+  Load saved parameters and assert that the request contains the configured
+  value in the active mode and omits it in inactive modes.
 - Keep `README.md` at overview level. Mention new tools briefly in the existing
   Operations bullets where useful. Put field details and usage examples in
   node help or link to the official pdfRest documentation from the relevant
