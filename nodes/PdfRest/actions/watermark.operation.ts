@@ -137,7 +137,7 @@ function createConditionalNonEmptyField({
 		default: defaultValue,
 		displayOptions: {
 			show: {
-				watermarkType: watermarkTypes,
+				'/watermarkType': watermarkTypes,
 			},
 		},
 	};
@@ -343,7 +343,7 @@ export const watermarkDescription: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 5, maxValue: 100 },
 				default: 72,
-				displayOptions: { show: { watermarkType: ['cmykText', 'rgbText'] } },
+				displayOptions: { show: { '/watermarkType': ['cmykText', 'rgbText'] } },
 				description: 'The watermark text size in points',
 				routing: { send: { type: 'body', property: 'text_size' } },
 			},
@@ -366,7 +366,7 @@ export const watermarkDescription: INodeProperties[] = [
 				type: 'number',
 				typeOptions: { minValue: 0 },
 				default: 0.5,
-				displayOptions: { show: { watermarkType: ['pdfResource'] } },
+				displayOptions: { show: { '/watermarkType': ['pdfResource'] } },
 				description: 'The scale factor applied to the watermark PDF',
 				routing: { send: { type: 'body', property: 'watermark_file_scale' } },
 			},

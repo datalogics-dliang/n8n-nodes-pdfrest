@@ -284,21 +284,21 @@ describe('Watermark PDF operation', () => {
 		expect(getOptionalField('font')).toMatchObject({
 			type: 'string',
 			default: 'Arial',
-			displayOptions: { show: { watermarkType: ['cmykText', 'rgbText'] } },
+			displayOptions: { show: { '/watermarkType': ['cmykText', 'rgbText'] } },
 			routing: { send: { type: 'body', property: 'font' } },
 		});
 		expect(getOptionalField('textSize')).toMatchObject({
 			type: 'number',
 			typeOptions: { minValue: 5, maxValue: 100 },
 			default: 72,
-			displayOptions: { show: { watermarkType: ['cmykText', 'rgbText'] } },
+			displayOptions: { show: { '/watermarkType': ['cmykText', 'rgbText'] } },
 			routing: { send: { type: 'body', property: 'text_size' } },
 		});
 		expect(getOptionalField('watermarkFileScale')).toMatchObject({
 			type: 'number',
 			typeOptions: { minValue: 0 },
 			default: 0.5,
-			displayOptions: { show: { watermarkType: ['pdfResource'] } },
+			displayOptions: { show: { '/watermarkType': ['pdfResource'] } },
 			routing: { send: { type: 'body', property: 'watermark_file_scale' } },
 		});
 	});
