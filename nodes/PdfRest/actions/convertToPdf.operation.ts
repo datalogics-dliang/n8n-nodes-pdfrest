@@ -25,7 +25,6 @@ type ConversionType =
 	| 'word'
 	| 'xml';
 type InputType = 'inputFile' | 'resourceId' | 'url';
-type JobOptionsInputType = 'none' | 'inputFile' | 'resourceId';
 
 const structuredTextOptionsExample = JSON.stringify(
 	{
@@ -215,18 +214,15 @@ function createConvertToPdfPreSend(): PreSendAction {
 		if (conversionType === 'postscript' && inputType !== 'url') {
 			const options = this.getNodeParameter('options', {}) as IDataObject;
 			const hasJobOptionsField = Object.prototype.hasOwnProperty.call(options, 'jobOptions');
-			const jobOptionsInputType = this.getNodeParameter(
-				hasJobOptionsField ? 'options.jobOptions.source.inputType' : 'jobOptionsInputType',
-				hasJobOptionsField ? 'inputFile' : 'none',
-			) as JobOptionsInputType;
+			const jobOptionsInputType = hasJobOptionsField
+				? this.getNodeParameter('options.jobOptions.source.inputType', 'inputFile')
+				: 'none';
 			if (jobOptionsInputType === 'none') {
 				deleteBodyProperty(body, 'job_options');
 				deleteBodyProperty(body, 'job_options_id');
 			} else if (jobOptionsInputType === 'inputFile') {
 				deleteBodyProperty(body, 'job_options_id');
-				const binaryDataPropertyNameParameter = hasJobOptionsField
-					? 'options.jobOptions.source.fileDataFieldName'
-					: 'jobOptionsFileDataFieldName';
+				const binaryDataPropertyNameParameter = 'options.jobOptions.source.fileDataFieldName';
 				setBodyProperty(
 					body,
 					'job_options',
@@ -238,10 +234,7 @@ function createConvertToPdfPreSend(): PreSendAction {
 				}).call(this, requestOptions);
 			} else if (jobOptionsInputType === 'resourceId') {
 				deleteBodyProperty(body, 'job_options');
-				const resourceIdParameter = hasJobOptionsField
-					? 'options.jobOptions.source.resourceId'
-					: 'jobOptionsResourceId';
-				const jobOptionsId = this.getNodeParameter(resourceIdParameter, '');
+				const jobOptionsId = this.getNodeParameter('options.jobOptions.source.resourceId', '');
 				if (typeof jobOptionsId !== 'string' || jobOptionsId.trim().length === 0) {
 					throw new NodeOperationError(this.getNode(), 'Job Options Resource ID is required.');
 				}

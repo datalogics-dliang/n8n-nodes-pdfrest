@@ -56,10 +56,6 @@ function branchContext(inputType: string, conversionType: string): IExecuteSingl
 				expect(fallback).toBe('');
 				return conversionType;
 			}
-			if (name === 'jobOptionsInputType') {
-				expect(fallback).toBe('none');
-				return 'none';
-			}
 			throw new Error(`Unexpected parameter ${name}`);
 		},
 	} as unknown as IExecuteSingleFunctions;
@@ -168,7 +164,6 @@ describe('Convert to PDF operation', () => {
 	});
 
 	it('groups optional job options for PostScript or EPS file inputs', () => {
-		expect(getField('jobOptionsInputType')).toBeUndefined();
 		expect(getOptionalField('jobOptions')).toMatchObject({
 			displayName: 'Job Options',
 			type: 'fixedCollection',
@@ -580,7 +575,6 @@ describe('Convert to PDF operation', () => {
 							jobOptionsInputType === 'inputFile' ? 'profile' : '',
 						'options.jobOptions.source.resourceId':
 							jobOptionsInputType === 'resourceId' ? resourceId : '',
-						jobOptionsInputType: 'none',
 					})[
 						name as
 							| 'options'
@@ -589,7 +583,6 @@ describe('Convert to PDF operation', () => {
 							| 'options.jobOptions.source.inputType'
 							| 'options.jobOptions.source.fileDataFieldName'
 							| 'options.jobOptions.source.resourceId'
-							| 'jobOptionsInputType'
 					] ?? fallback,
 			}) as IExecuteSingleFunctions;
 		const resourceRequest: IHttpRequestOptions = {
@@ -622,21 +615,6 @@ describe('Convert to PDF operation', () => {
 		};
 		await preSend?.call(branchContext('resourceId', 'word'), inactiveRequest);
 		expect(inactiveRequest.body).toEqual({ id: 'source-id' });
-
-		const legacyContext = {
-			...executionContext,
-			getNodeParameter: (name: string, fallback: unknown) =>
-				({
-					options: {},
-					inputType: 'resourceId',
-					conversionType: 'postscript',
-					jobOptionsInputType: 'resourceId',
-					jobOptionsResourceId: 'legacy-profile-id',
-				})[name as 'options' | 'inputType' | 'conversionType' | 'jobOptionsInputType' | 'jobOptionsResourceId'] ?? fallback,
-		} as IExecuteSingleFunctions;
-		const legacyRequest: IHttpRequestOptions = { url: '/pdf', body: { id: 'source-id' } };
-		await preSend?.call(legacyContext, legacyRequest);
-		expect(legacyRequest.body).toEqual({ id: 'source-id', job_options_id: 'legacy-profile-id' });
 	});
 
 	it('sends uploaded job options as multipart with the PostScript input', async () => {
@@ -672,35 +650,6 @@ describe('Convert to PDF operation', () => {
 		expect(body.get('job_options')).toBeInstanceOf(Blob);
 		expect(body.has('job_options_id')).toBe(false);
 		expect(request.headers).not.toHaveProperty('Content-Type');
-
-		const legacyParameters = {
-			...parameters,
-			options: {},
-			jobOptionsInputType: 'inputFile',
-			jobOptionsFileDataFieldName: 'profile',
-		};
-		const legacyContext = {
-			...context,
-			getNodeParameter: (name: string, fallback?: unknown) =>
-				legacyParameters[name as keyof typeof legacyParameters] ?? fallback,
-		} as IExecuteSingleFunctions;
-		const legacyRequest: IHttpRequestOptions = {
-			url: '/pdf',
-			headers: { 'Content-Type': 'application/json' },
-			body: { file: 'source' },
-		};
-		await getField('conversionType')?.routing?.send?.preSend?.[0]?.call(
-			legacyContext,
-			legacyRequest,
-		);
-		await getField('inputFileDataFieldName')?.routing?.send?.preSend?.[0]?.call(
-			legacyContext,
-			legacyRequest,
-		);
-		await createDeferredMultipartUploadsPreSend().call(legacyContext, legacyRequest);
-		const legacyBody = legacyRequest.body as FormData;
-		expect(legacyBody.get('file')).toBeInstanceOf(Blob);
-		expect(legacyBody.get('job_options')).toBeInstanceOf(Blob);
 	});
 
 	it('accepts typed structured-text JSON and rejects non-object values', async () => {
